@@ -3,166 +3,180 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>David Young's Personal Website</title>
+    <title>David Young - Software Engineer &amp; Researcher</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        // Updated sans-serif font stack
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['Sora', 'sans-serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
-                        tech: {
-                            bg: '#050505',       /* Pure Black */
-                            card: '#121212',     /* Dark Gray */
-                            border: '#27272a',   
-                            primary: '#10b981',  /* Emerald */
-                            secondary: '#8b5cf6',/* Violet */
-                            text: '#e4e4e7'      
-                        }
+                        surface: { 50: '#fafafa', 100: '#18181b', 200: '#121214', 300: '#0c0c0e', 400: '#09090b' },
+                        accent: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309' },
+                        teal: { 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488' },
                     },
                     animation: {
-                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                        'fade-up': 'fadeUp 0.7s ease-out forwards',
                         'float': 'float 6s ease-in-out infinite',
-                        'pulse-slow': 'pulseGlow 4s ease-in-out infinite',
+                        'glow': 'glow 4s ease-in-out infinite',
                     },
                     keyframes: {
-                        fadeInUp: {
-                            '0%': { opacity: '0', transform: 'translateY(20px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-20px)' },
-                        },
-                        pulseGlow: {
-                            '0%, 100%': { opacity: '0.2' },
-                            '50%': { opacity: '0.5' },
-                        }
+                        fadeUp: { '0%': { opacity: '0', transform: 'translateY(16px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-16px)' } },
+                        glow: { '0%,100%': { opacity: '0.15' }, '50%': { opacity: '0.35' } },
                     }
                 }
             }
         }
     </script>
     <style>
-        body {
-            background-color: #050505;
-            color: #e4e4e7;
-            overflow-x: hidden;
+        body { background: #09090b; color: #d4d4d8; overflow-x: hidden; }
+        .panel { background: rgba(24,24,27,0.65); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.06); }
+        .panel-hover:hover { border-color: rgba(245,158,11,0.35); transform: translateY(-3px); box-shadow: 0 12px 32px -8px rgba(245,158,11,0.12); }
+        .accent-glow { text-shadow: 0 0 28px rgba(245,158,11,0.2); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+        /* Animated gradient streaks */
+        .streak {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(245,158,11,0.15), rgba(20,184,166,0.1), transparent);
+            animation: streakMove 10s linear infinite;
         }
-        .glass-panel {
-            background: rgba(20, 20, 20, 0.6);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        .streak-v {
+            position: absolute;
+            width: 1px;
+            background: linear-gradient(180deg, transparent, rgba(20,184,166,0.12), rgba(245,158,11,0.08), transparent);
+            animation: streakMoveV 12s linear infinite;
         }
-        .glass-hover:hover {
-            border-color: rgba(16, 185, 129, 0.4); 
-            background: rgba(30, 30, 30, 0.8);
-            transform: translateY(-2px);
+        @keyframes streakMove {
+            0% { transform: translateX(-100vw); }
+            100% { transform: translateX(100vw); }
         }
-        .text-glow {
-            text-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+        @keyframes streakMoveV {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
         }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 10px; }
-        ::-webkit-scrollbar-track { background: #050505; }
-        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 5px; }
-        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+        .grid-node {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(245,158,11,0.2);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(245,158,11,0.15), 0 0 20px rgba(245,158,11,0.05);
+        }
     </style>
 </head>
+<body class="selection:bg-accent-500/25 selection:text-white">
 
-<body class="selection:bg-tech-primary/30 selection:text-white">
-
-    <div class="fixed inset-0 -z-50 bg-[#050505]">
-        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[120px] animate-pulse-slow"></div>
-        <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-violet-500/10 rounded-full blur-[120px] animate-pulse-slow" style="animation-delay: 2s;"></div>
-        
-        <canvas id="neural-canvas" class="absolute inset-0 w-full h-full opacity-30"></canvas>
-        
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)] [background-size:40px_40px] opacity-[0.1]"></div>
+    <!-- Background -->
+    <div class="fixed inset-0 -z-50">
+        <div class="absolute inset-0 bg-[#09090b]"></div>
+        <!-- Grid - more visible -->
+        <div class="absolute inset-0" style="background-image: linear-gradient(rgba(245,158,11,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.07) 1px, transparent 1px); background-size: 50px 50px;"></div>
+        <!-- Secondary fine grid -->
+        <div class="absolute inset-0" style="background-image: linear-gradient(rgba(20,184,166,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.03) 1px, transparent 1px); background-size: 10px 10px;"></div>
+        <!-- Glowing grid nodes at intersections -->
+        <div class="grid-node" style="top:100px;left:50px;"></div>
+        <div class="grid-node" style="top:100px;left:300px;"></div>
+        <div class="grid-node" style="top:100px;left:550px;"></div>
+        <div class="grid-node" style="top:100px;left:800px;"></div>
+        <div class="grid-node" style="top:300px;left:150px;"></div>
+        <div class="grid-node" style="top:300px;left:450px;"></div>
+        <div class="grid-node" style="top:300px;left:700px;"></div>
+        <div class="grid-node" style="top:300px;left:950px;"></div>
+        <div class="grid-node" style="top:500px;left:50px;"></div>
+        <div class="grid-node" style="top:500px;left:350px;"></div>
+        <div class="grid-node" style="top:500px;left:600px;"></div>
+        <div class="grid-node" style="top:500px;left:850px;"></div>
+        <div class="grid-node" style="top:700px;left:200px;"></div>
+        <div class="grid-node" style="top:700px;left:500px;"></div>
+        <div class="grid-node" style="top:700px;left:750px;"></div>
+        <!-- Animated streaks -->
+        <div class="streak" style="top:15%;width:60%;left:-20%;animation-delay:0s;"></div>
+        <div class="streak" style="top:35%;width:50%;left:-10%;animation-delay:2.5s;"></div>
+        <div class="streak" style="top:58%;width:55%;left:-15%;animation-delay:5s;"></div>
+        <div class="streak" style="top:78%;width:45%;left:-8%;animation-delay:7.5s;"></div>
+        <div class="streak-v" style="left:20%;height:45%;top:-15%;animation-delay:1s;"></div>
+        <div class="streak-v" style="left:50%;height:50%;top:-10%;animation-delay:4s;"></div>
+        <div class="streak-v" style="left:75%;height:40%;top:-20%;animation-delay:6.5s;"></div>
+        <!-- Ambient glow orbs - bigger and brighter -->
+        <div class="absolute top-[-100px] right-[5%] w-[600px] h-[600px] bg-amber-500/15 rounded-full blur-[130px] animate-glow"></div>
+        <div class="absolute bottom-[-100px] left-[5%] w-[550px] h-[550px] bg-teal-500/12 rounded-full blur-[130px] animate-glow" style="animation-delay:2s;"></div>
+        <div class="absolute top-[35%] left-[40%] w-[400px] h-[400px] bg-amber-600/8 rounded-full blur-[110px] animate-glow" style="animation-delay:4s;"></div>
+        <!-- Particle network canvas - higher opacity -->
+        <canvas id="particle-canvas" class="absolute inset-0 w-full h-full opacity-50"></canvas>
     </div>
 
-    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/5 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <a href="#" class="font-mono text-lg font-bold tracking-tight">
-                <span class="text-tech-primary">&lt;</span>David_Young<span class="text-tech-primary">/&gt;</span>
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 panel border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#" class="font-mono text-sm font-bold tracking-tight text-zinc-300">
+                <span class="text-accent-500">D</span>Young<span class="text-accent-500">.</span>
             </a>
-
-            <div class="hidden md:flex items-center space-x-8 text-sm font-mono text-zinc-400">
-                <a href="#about" class="hover:text-white transition-colors">About</a>
-                <a href="#education" class="hover:text-white transition-colors">Education</a>
-                <a href="#experience" class="hover:text-white transition-colors">Research</a>
-                <a href="#achievements" class="hover:text-white transition-colors">Achievements</a>
-                <a href="#skills" class="hover:text-white transition-colors">Skills</a>
+            <div class="hidden md:flex items-center gap-7 text-xs font-mono text-zinc-500">
+                <a href="#about" class="hover:text-accent-400 transition-colors">About</a>
+                <a href="#education" class="hover:text-accent-400 transition-colors">Education</a>
+                <a href="#research" class="hover:text-accent-400 transition-colors">Research</a>
+                <a href="#projects" class="hover:text-accent-400 transition-colors">Projects</a>
+                <a href="#achievements" class="hover:text-accent-400 transition-colors">Achievements</a>
+                <a href="#skills" class="hover:text-accent-400 transition-colors">Skills</a>
             </div>
-            
-            <a href="mailto:davidjyoung1224@gmail.com" class="px-5 py-2 bg-white/5 border border-white/10 rounded-full text-sm font-medium hover:bg-tech-primary hover:text-black hover:border-tech-primary transition-all">
-                Get in Touch
+            <a href="mailto:davidjyoung1224@gmail.com" class="px-4 py-1.5 text-xs font-medium border border-accent-500/25 text-accent-400 rounded-full hover:bg-accent-500 hover:text-black transition-all">
+                Contact
             </a>
         </div>
     </nav>
 
-    <section class="min-h-screen flex items-center pt-20 px-6 relative overflow-hidden">
-        <div class="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-12 items-center">
-            
-            <div class="space-y-6 animate-fade-in-up z-10">
-                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full border border-tech-primary/30 bg-tech-primary/5 text-tech-primary text-xs font-mono tracking-wide">
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <span>Master's Student @ UPenn</span>
+    <!-- Hero -->
+    <section class="min-h-screen flex items-center pt-16 px-6 relative overflow-hidden">
+        <div class="max-w-6xl mx-auto w-full grid lg:grid-cols-2 gap-14 items-center">
+            <div class="space-y-6 animate-fade-up z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-accent-500/25 bg-accent-500/5 text-accent-400 text-xs font-mono">
+                    <span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inset-0 rounded-full bg-amber-400 opacity-60"></span><span class="relative rounded-full h-1.5 w-1.5 bg-amber-500"></span></span>
+                    Master's Student @ UPenn
                 </div>
-
-                <div class="space-y-2">
-                    <p class="text-zinc-400 text-lg font-light">Hello, I am</p>
-                    <h1 class="text-6xl md:text-8xl font-extrabold text-white tracking-tight leading-none text-glow">
-                        David<br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-tech-primary to-emerald-200">Young.</span>
+                <div>
+                    <p class="text-zinc-500 text-sm font-light mb-2">Hello, I'm</p>
+                    <h1 class="font-display text-5xl md:text-7xl font-extrabold text-white tracking-tight leading-[0.95] accent-glow">
+                        David<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-accent-500 to-amber-300">Young.</span>
                     </h1>
                 </div>
-                
-                <h2 class="text-xl md:text-2xl text-zinc-300 font-mono border-l-4 border-tech-primary pl-4">
-                    Graduate Student in Computer & <br> Information Technology
+                <h2 class="text-base md:text-lg text-zinc-400 font-mono border-l-2 border-accent-500 pl-4 leading-relaxed">
+                    Software Engineer &amp; CS Researcher<br>
+                    <span class="text-zinc-500">Computer Vision &bull; Deep Learning &bull; AI Systems</span>
                 </h2>
-
-                <p class="text-lg text-zinc-400 max-w-lg leading-relaxed">
-                    Software Engineer focused on the intersection of Computer Technology and Artificial Intelligence. Currently advancing technical expertise at the University of Pennsylvania.
+                <p class="text-zinc-500 max-w-md leading-relaxed">
+                    Building intelligent systems at the intersection of mathematical rigor and software architecture. Advancing from applied mathematics into scalable AI and computer vision engineering.
                 </p>
-
-                <div class="flex flex-wrap gap-4 font-mono text-sm pt-4">
-                    <a href="#experience" class="px-8 py-4 bg-tech-primary hover:bg-emerald-400 text-black font-bold rounded-lg transition-all transform hover:-translate-y-1 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
-                        View Research
-                    </a>
-                    <a href="https://github.com/dyoung1224" target="_blank" class="px-8 py-4 bg-zinc-900 border border-zinc-700 hover:border-white text-white rounded-lg transition-all flex items-center gap-2">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <a href="#research" class="px-6 py-3 bg-accent-500 hover:bg-amber-400 text-black font-bold text-sm rounded-lg transition-all shadow-[0_0_20px_rgba(245,158,11,0.2)] hover:-translate-y-0.5">View Research</a>
+                    <a href="https://github.com/dyoung1224" target="_blank" class="px-6 py-3 bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-white text-sm rounded-lg transition-all flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
                         GitHub
                     </a>
                 </div>
             </div>
-
-            <div class="relative flex justify-center animate-fade-in-up" style="animation-delay: 0.2s;">
-                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[110%] h-[110%] bg-gradient-to-br from-tech-primary/30 to-tech-secondary/30 rounded-full blur-[60px] animate-pulse-slow"></div>
-                
-                <div class="relative w-80 h-80 sm:w-96 sm:h-96 p-2 rounded-[2rem] border border-white/10 bg-white/5 backdrop-blur-sm rotate-3 hover:rotate-0 transition-transform duration-500">
-                    <div class="w-full h-full rounded-[1.5rem] overflow-hidden bg-zinc-800 relative group">
+            <div class="relative flex justify-center animate-fade-up" style="animation-delay:0.15s;">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[105%] h-[105%] bg-gradient-to-br from-accent-500/20 to-teal-500/15 rounded-full blur-[50px] animate-glow"></div>
+                <div class="relative w-72 h-72 sm:w-80 sm:h-80 p-1.5 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm hover:scale-[1.02] transition-transform duration-500">
+                    <div class="w-full h-full rounded-xl overflow-hidden bg-zinc-800 relative group">
                         <img src="./David's Profile Picture (Updated).jpg" alt="David Young" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700">
-                        
-                        <div class="absolute inset-0 bg-tech-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div class="absolute inset-0 bg-accent-500/8 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </div>
-                    
-                    <div class="absolute -bottom-6 -right-6 bg-zinc-900 border border-zinc-700 p-4 rounded-xl shadow-xl animate-float">
+                    <div class="absolute -bottom-4 -right-4 bg-zinc-900/90 border border-zinc-700 px-3 py-2 rounded-lg shadow-xl animate-float backdrop-blur-sm">
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
-                            <span class="text-xs font-mono text-zinc-300">Open to Work</span>
+                            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                            <span class="text-[10px] font-mono text-zinc-400">Open to Opportunities</span>
                         </div>
                     </div>
                 </div>
@@ -170,491 +184,434 @@
         </div>
     </section>
 
-
-    <section id="about" class="py-24 px-6 relative z-10">
-        <div class="max-w-6xl mx-auto">
-            <h2 class="text-3xl font-bold text-white mb-12 flex items-center gap-4 opacity-0 animate-fade-in-up">
-                <span class="text-tech-primary font-mono text-xl">01.</span> About Me
+    <!-- About -->
+    <section id="about" class="py-20 px-6 relative z-10">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
+                <span class="text-accent-500 font-mono text-base">01.</span> About Me
                 <span class="h-px bg-zinc-800 flex-grow"></span>
             </h2>
-
-            <div class="grid md:grid-cols-12 gap-12 items-start">
-                
-                <div class="md:col-span-7 space-y-8 opacity-0 animate-fade-in-up delay-100">
-                    
-                    <div class="relative pl-6 py-2 border-l-4 border-tech-primary bg-gradient-to-r from-tech-primary/10 to-transparent rounded-r-lg">
-                        <span class="text-tech-primary font-mono text-xs font-bold uppercase tracking-widest mb-1 block">Mission Statement</span>
-                        <p class="text-xl text-white font-light italic leading-relaxed">
+            <div class="grid md:grid-cols-12 gap-10">
+                <div class="md:col-span-7 space-y-6">
+                    <div class="pl-5 border-l-2 border-accent-500 bg-gradient-to-r from-accent-500/5 to-transparent py-4 pr-4 rounded-r-lg">
+                        <span class="text-accent-500 font-mono text-[10px] uppercase tracking-widest block mb-1">Mission</span>
+                        <p class="text-lg text-white font-light italic leading-relaxed">
                             "To leverage the intersection of mathematical rigor and software architecture to build intelligent systems that solve complex, data-driven problems."
                         </p>
                     </div>
-
-                    <div class="space-y-4 text-zinc-400 leading-relaxed text-lg">
-                        <p>
-                            Coming from a background in <strong>Applied Mathematics</strong>, I initially treated coding strictly as a research tool—writing scripts to model biophysical dynamics and analyze statistical datasets. However, I quickly discovered that I was just as invested in the engineering behind the algorithms as I was in the theoretical results.
-                        </p>
-                        <p>
-                            That realization drove my pivot into <strong>Computer Science</strong>. I wanted to move beyond writing code that "just works" for a single experiment to building robust, scalable systems that can handle real-world complexity.
-                        </p>
-                        <p>
-                            Now, as a graduate student, I am formalizing that transition. I combine the analytical problem-solving skills from my math degree with modern software engineering practices, focusing on how data structures and algorithmic efficiency drive intelligent technology.
-                        </p>
+                    <div class="space-y-4 text-zinc-400 leading-relaxed">
+                        <p>Coming from a background in <strong class="text-zinc-200">Applied Mathematics</strong>, I initially treated coding strictly as a research tool. However, I quickly discovered that I was just as invested in the engineering behind the algorithms as I was in the theoretical results.</p>
+                        <p>That realization drove my pivot into <strong class="text-zinc-200">Computer Science</strong>. I wanted to move beyond writing code that works for a single experiment to building robust, scalable systems that handle real-world complexity.</p>
+                        <p>Now, as a graduate student at <strong class="text-zinc-200">UPenn</strong>, I combine analytical problem-solving with modern software engineering, focusing on <strong class="text-zinc-200">computer vision, deep learning</strong>, and how algorithmic efficiency drives intelligent technology.</p>
                     </div>
                 </div>
-
-                <div class="md:col-span-5 opacity-0 animate-fade-in-up delay-200">
-                    <div class="glass-panel p-8 rounded-2xl border border-white/5 relative overflow-hidden group">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-tech-secondary/20 rounded-full blur-[50px] -translate-y-1/2 translate-x-1/2 group-hover:bg-tech-secondary/30 transition-all duration-500"></div>
-
-                        <h3 class="text-white font-bold text-lg mb-6 flex items-center gap-2">
-                            <span class="w-2 h-2 bg-tech-secondary rounded-full animate-pulse"></span>
-                            Core Competencies
+                <div class="md:col-span-5">
+                    <div class="panel p-6 rounded-xl relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-28 h-28 bg-teal-500/15 rounded-full blur-[40px] -translate-y-1/2 translate-x-1/2 group-hover:bg-teal-500/25 transition-all duration-500"></div>
+                        <h3 class="text-white font-bold text-sm mb-5 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-teal-500 rounded-full animate-pulse"></span>Core Focus Areas
                         </h3>
-
-                        <div class="space-y-6">
-                            <div class="group/item">
-                                <p class="text-zinc-500 text-xs uppercase tracking-wider mb-1 group-hover/item:text-tech-primary transition-colors">Algorithmic Analysis</p>
-                                <p class="text-zinc-300 text-sm">Optimizing computational efficiency using mathematical frameworks and logic.</p>
-                            </div>
-
-                            <div class="group/item">
-                                <p class="text-zinc-500 text-xs uppercase tracking-wider mb-1 group-hover/item:text-tech-primary transition-colors">Data Intelligence</p>
-                                <p class="text-zinc-300 text-sm">Deriving insights from complex datasets using Python, Pandas, and MATLAB.</p>
-                            </div>
-
-                            <div class="group/item">
-                                <p class="text-zinc-500 text-xs uppercase tracking-wider mb-1 group-hover/item:text-tech-primary transition-colors">Software Architecture</p>
-                                <p class="text-zinc-300 text-sm">Designing scalable, object-oriented systems with a focus on maintainability.</p>
-                            </div>
+                        <div class="space-y-4">
+                            <div class="group/i"><p class="text-zinc-600 text-[10px] uppercase tracking-wider mb-0.5 group-hover/i:text-accent-500 transition-colors">Computer Vision &amp; Deep Learning</p><p class="text-zinc-300 text-sm">Object detection, image classification, and neural network architectures for visual understanding.</p></div>
+                            <div class="group/i"><p class="text-zinc-600 text-[10px] uppercase tracking-wider mb-0.5 group-hover/i:text-accent-500 transition-colors">Algorithmic Design</p><p class="text-zinc-300 text-sm">Optimizing computational efficiency using mathematical frameworks and data structures.</p></div>
+                            <div class="group/i"><p class="text-zinc-600 text-[10px] uppercase tracking-wider mb-0.5 group-hover/i:text-accent-500 transition-colors">Software Architecture</p><p class="text-zinc-300 text-sm">Designing scalable, maintainable systems with strong object-oriented foundations.</p></div>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </section>
 
-
-    <section id="education" class="py-24 px-6 max-w-6xl mx-auto">
-        <h2 class="text-3xl font-bold text-white mb-12 flex items-center gap-4 opacity-0 animate-fade-in-up">
-            <span class="text-tech-secondary font-mono text-xl">02.</span> Education
+    <!-- Education -->
+    <section id="education" class="py-20 px-6 max-w-5xl mx-auto">
+        <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
+            <span class="text-teal-500 font-mono text-base">02.</span> Education
             <span class="h-px bg-zinc-800 flex-grow"></span>
         </h2>
-
-        <div class="grid gap-6">
-            
-            <div class="glass-panel p-8 rounded-2xl border-l-2 border-l-tech-primary relative overflow-hidden group opacity-0 animate-fade-in-up delay-100 transition-all hover:bg-white/5">
-                <img 
-                    src="./upenn-logo.png" 
-                    alt="UPenn Logo" 
-                    class="absolute -right-6 -bottom-6 w-40 h-40 object-contain opacity-10 grayscale group-hover:opacity-20 group-hover:scale-110 transition-all duration-500 pointer-events-none"
-                />
-                
-                <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-2">
-                    <div>
-                        <h3 class="text-2xl font-bold text-white">University of Pennsylvania</h3>
-                        <p class="text-tech-primary font-mono text-sm mt-1">Master of Computer & Information Technology (MCIT)</p>
-                    </div>
-                    <span class="px-3 py-1 bg-tech-primary/10 text-tech-primary text-xs font-mono rounded-full border border-tech-primary/20">Dec 2025 - Present</span>
+        <div class="grid gap-4">
+            <div class="panel p-6 rounded-xl border-l-2 border-l-accent-500 relative overflow-hidden group transition-all hover:bg-white/[0.03]">
+                <img src="./upenn-logo.png" alt="UPenn" class="absolute -right-4 -bottom-4 w-32 h-32 object-contain opacity-[0.07] grayscale group-hover:opacity-[0.14] transition-all pointer-events-none"/>
+                <div class="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
+                    <div><h3 class="text-xl font-bold text-white">University of Pennsylvania</h3><p class="text-accent-500 font-mono text-xs mt-0.5">Master of Computer &amp; Information Technology (MCIT)</p></div>
+                    <span class="px-2.5 py-0.5 bg-accent-500/10 text-accent-400 text-[10px] font-mono rounded-full border border-accent-500/20">Dec 2025 - Present</span>
                 </div>
-                <p class="relative z-10 text-zinc-500 text-sm">Full-Time Student</p>
+                <p class="relative z-10 text-zinc-500 text-xs">Full-Time Student</p>
             </div>
-
-            <div class="glass-panel p-8 rounded-2xl border-l-2 border-l-tech-secondary relative overflow-hidden group opacity-0 animate-fade-in-up delay-200 transition-all hover:bg-white/5">
-                <img 
-                    src="./drexel-logo.png" 
-                    alt="Drexel Logo" 
-                    class="absolute -right-6 -bottom-6 w-40 h-40 object-contain opacity-10 grayscale group-hover:opacity-20 group-hover:scale-110 transition-all duration-500 pointer-events-none"
-                />
-
-                <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-2">
-                    <div>
-                        <h3 class="text-xl font-bold text-white">Drexel University</h3>
-                        <p class="text-tech-secondary font-mono text-sm mt-1">M.S. Artificial Intelligence & Machine Learning</p>
-                    </div>
-                    <span class="px-3 py-1 bg-white/5 text-zinc-400 text-xs font-mono rounded-full">Fall 2025</span>
+            <div class="panel p-6 rounded-xl border-l-2 border-l-teal-500 relative overflow-hidden group transition-all hover:bg-white/[0.03]">
+                <img src="./drexel-logo.png" alt="Drexel" class="absolute -right-4 -bottom-4 w-32 h-32 object-contain opacity-[0.07] grayscale group-hover:opacity-[0.14] transition-all pointer-events-none"/>
+                <div class="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-2">
+                    <div><h3 class="text-lg font-bold text-white">Drexel University</h3><p class="text-teal-400 font-mono text-xs mt-0.5">M.S. Artificial Intelligence &amp; Machine Learning</p></div>
+                    <span class="px-2.5 py-0.5 bg-white/5 text-zinc-500 text-[10px] font-mono rounded-full">Fall 2025</span>
                 </div>
-                <p class="relative z-10 text-zinc-500 text-sm">Part-Time Student</p>
+                <p class="relative z-10 text-zinc-500 text-xs">Part-Time Student</p>
             </div>
-
-            <div class="glass-panel p-8 rounded-2xl border-l-2 border-l-zinc-700 relative overflow-hidden group opacity-0 animate-fade-in-up delay-300 transition-all hover:bg-white/5">
-                <img 
-                    src="./queens-college-logo.png" 
-                    alt="Queens College Logo" 
-                    class="absolute -right-6 -bottom-6 w-40 h-40 object-contain opacity-10 grayscale group-hover:opacity-20 group-hover:scale-110 transition-all duration-500 pointer-events-none"
-                />
-
-                <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-2">
-                    <div>
-                        <h3 class="text-xl font-bold text-white">CUNY Queens College</h3>
-                        <p class="text-zinc-400 font-mono text-sm mt-1">B.A. in Applied Mathematics</p>
-                    </div>
-                    <span class="px-3 py-1 bg-white/5 text-zinc-400 text-xs font-mono rounded-full">2022 - 2025</span>
+            <div class="panel p-6 rounded-xl border-l-2 border-l-zinc-700 relative overflow-hidden group transition-all hover:bg-white/[0.03]">
+                <img src="./queens-college-logo.png" alt="Queens College" class="absolute -right-4 -bottom-4 w-32 h-32 object-contain opacity-[0.07] grayscale group-hover:opacity-[0.14] transition-all pointer-events-none"/>
+                <div class="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div><h3 class="text-lg font-bold text-white">CUNY Queens College</h3><p class="text-zinc-500 font-mono text-xs mt-0.5">B.A. in Applied Mathematics</p></div>
+                    <span class="px-2.5 py-0.5 bg-white/5 text-zinc-500 text-[10px] font-mono rounded-full">2022 - 2025</span>
                 </div>
             </div>
-
         </div>
     </section>
 
-
-    <section id="experience" class="py-24 px-6 max-w-6xl mx-auto">
-        <h2 class="text-3xl font-bold text-white mb-16 flex items-center gap-4 opacity-0 animate-fade-in-up">
-            <span class="text-tech-primary font-mono text-xl">03.</span> Research
+    <!-- Research -->
+    <section id="research" class="py-20 px-6 max-w-5xl mx-auto">
+        <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
+            <span class="text-accent-500 font-mono text-base">03.</span> Research
             <span class="h-px bg-zinc-800 flex-grow"></span>
         </h2>
-
-        <div class="space-y-8 opacity-0 animate-fade-in-up delay-100">
-
+        <div class="space-y-6">
             <a href="research-biophysics.html" class="block group">
-                <div class="glass-panel p-8 rounded-2xl border border-white/5 group-hover:border-tech-primary/50 group-hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 w-48 h-48 bg-tech-primary/5 rounded-full blur-[60px] -translate-y-1/2 translate-x-1/2 group-hover:bg-tech-primary/15 transition-all duration-500"></div>
-
+                <div class="panel p-7 rounded-xl group-hover:border-accent-500/40 group-hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-accent-500/5 rounded-full blur-[50px] -translate-y-1/2 translate-x-1/2 group-hover:bg-accent-500/12 transition-all"></div>
                     <div class="relative z-10">
-                        <div class="flex flex-col md:flex-row justify-between items-start gap-4 mb-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start gap-3 mb-5">
                             <div>
-                                <p class="text-tech-primary font-mono text-xs uppercase tracking-wider mb-2">Computational Biophysics</p>
-                                <h3 class="text-2xl font-bold text-white group-hover:text-tech-primary transition-colors">Collective Behavior of Daphnia</h3>
-                                <p class="text-zinc-400 mt-1">QC Physics Dept. &bull; Supervised by Dr. Oleg Kogan</p>
+                                <p class="text-accent-500 font-mono text-[10px] uppercase tracking-widest mb-1.5">Computational Biophysics</p>
+                                <h3 class="text-xl font-bold text-white group-hover:text-accent-400 transition-colors">Collective Behavior of Daphnia</h3>
+                                <p class="text-zinc-500 text-sm mt-1">QC Physics Dept. &bull; Supervised by Dr. Oleg Kogan</p>
                             </div>
-                            <div class="flex items-center gap-3">
-                                <span class="px-3 py-1 bg-tech-primary/10 text-tech-primary text-xs font-mono rounded-full border border-tech-primary/20">Apr 2024 - Sep 2025</span>
-                                <span class="text-zinc-600 group-hover:text-tech-primary group-hover:translate-x-1 transition-all">
-                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                                </span>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 bg-accent-500/10 text-accent-400 text-[10px] font-mono rounded-full border border-accent-500/20">Apr 2024 - Sep 2025</span>
+                                <span class="text-zinc-700 group-hover:text-accent-500 group-hover:translate-x-1 transition-all"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></span>
                             </div>
                         </div>
-
-                        <p class="text-zinc-300 leading-relaxed mb-6">
-                            Investigated whether collective interactions among Daphnia magna induce systematic deviations from random turning behavior. Developed a computational pipeline to track, model, and statistically analyze rotational dynamics across hundreds of trials, revealing emergent group-level rotational bias absent in isolated individuals.
-                        </p>
-
+                        <p class="text-zinc-400 text-sm leading-relaxed mb-5">Investigated whether collective interactions among Daphnia magna induce systematic deviations from random turning behavior. Developed a computational pipeline to track, model, and statistically analyze rotational dynamics across hundreds of trials.</p>
                         <div class="flex flex-wrap gap-2">
-                            <span class="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded text-xs font-mono text-zinc-400">MATLAB</span>
-                            <span class="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded text-xs font-mono text-zinc-400">Python</span>
-                            <span class="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded text-xs font-mono text-zinc-400">TRex Tracking</span>
-                            <span class="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded text-xs font-mono text-zinc-400">Statistical Modeling</span>
+                            <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">MATLAB</span>
+                            <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Python</span>
+                            <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">TRex Tracking</span>
+                            <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Statistical Modeling</span>
                         </div>
                     </div>
                 </div>
             </a>
-
-            <div class="glass-panel p-8 rounded-2xl border border-white/5 hover:border-tech-secondary/40 transition-all duration-300 relative overflow-hidden group">
-                <div class="absolute top-0 right-0 w-48 h-48 bg-tech-secondary/5 rounded-full blur-[60px] -translate-y-1/2 translate-x-1/2 group-hover:bg-tech-secondary/15 transition-all duration-500"></div>
-
+            <div class="panel p-7 rounded-xl hover:border-teal-500/40 transition-all duration-300 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-teal-500/5 rounded-full blur-[50px] -translate-y-1/2 translate-x-1/2 group-hover:bg-teal-500/12 transition-all"></div>
                 <div class="relative z-10">
-                    <div class="flex flex-col md:flex-row justify-between items-start gap-4 mb-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start gap-3 mb-5">
                         <div>
-                            <p class="text-tech-secondary font-mono text-xs uppercase tracking-wider mb-2">Epigenetics &amp; Behavioral Biology</p>
-                            <h3 class="text-2xl font-bold text-white group-hover:text-tech-secondary transition-colors">Epigenetic Regulation in Daphnia</h3>
-                            <p class="text-zinc-400 mt-1">QC Biology Dept. &bull; Supervised by Dr. Sebastian Alvarado</p>
+                            <p class="text-teal-400 font-mono text-[10px] uppercase tracking-widest mb-1.5">Epigenetics &amp; Behavioral Biology</p>
+                            <h3 class="text-xl font-bold text-white group-hover:text-teal-400 transition-colors">Epigenetic Regulation in Daphnia</h3>
+                            <p class="text-zinc-500 text-sm mt-1">QC Biology Dept. &bull; Supervised by Dr. Sebastian Alvarado</p>
                         </div>
-                        <span class="px-3 py-1 bg-tech-secondary/10 text-tech-secondary text-xs font-mono rounded-full border border-tech-secondary/20">Apr 2024 - Sep 2025</span>
+                        <span class="px-2.5 py-0.5 bg-teal-500/10 text-teal-400 text-[10px] font-mono rounded-full border border-teal-500/20">Apr 2024 - Sep 2025</span>
                     </div>
-
-                    <p class="text-zinc-300 leading-relaxed mb-6">
-                        Analyzed how environmental stimuli trigger epigenetic modifications that drive phenotypic plasticity and behavioral adaptation in Daphnia populations. Validated computational models of mutation response pathways using ChIP-seq and ATAC-seq datasets.
-                    </p>
-
+                    <p class="text-zinc-400 text-sm leading-relaxed mb-5">Analyzed how environmental stimuli trigger epigenetic modifications driving phenotypic plasticity and behavioral adaptation. Validated computational models of mutation response pathways using ChIP-seq and ATAC-seq datasets.</p>
                     <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded text-xs font-mono text-zinc-400">Python</span>
-                        <span class="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded text-xs font-mono text-zinc-400">ChIP-seq</span>
-                        <span class="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded text-xs font-mono text-zinc-400">ATAC-seq</span>
-                        <span class="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded text-xs font-mono text-zinc-400">Epigenomics</span>
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Python</span>
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">ChIP-seq</span>
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">ATAC-seq</span>
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Epigenomics</span>
                     </div>
                 </div>
-            </div>
-
-        </div>
-    </section>
-
-
-    <section class="pb-24 px-6 max-w-6xl mx-auto">
-        <h2 class="text-3xl font-bold text-white mb-12 flex items-center gap-4 opacity-0 animate-fade-in-up">
-            <span class="text-zinc-500 font-mono text-xl">04.</span> Professional Experience
-            <span class="h-px bg-zinc-800 flex-grow"></span>
-        </h2>
-
-        <div class="glass-panel p-6 rounded-xl border border-white/5 opacity-0 animate-fade-in-up delay-100 flex flex-col md:flex-row gap-6 items-start">
-            <div class="flex-1">
-                <div class="flex flex-col sm:flex-row justify-between items-start gap-2 mb-3">
-                    <div>
-                        <h4 class="text-lg font-bold text-white">Dental Assistant</h4>
-                        <p class="text-zinc-400 text-sm">Wai Ling Dental PC &bull; New York, NY</p>
-                    </div>
-                    <span class="px-2 py-1 bg-white/5 text-zinc-500 text-xs font-mono rounded">Jun 2022 - Present</span>
-                </div>
-                <p class="text-zinc-400 text-sm leading-relaxed">
-                    Managing clinical operations and patient workflows in a high-volume environment. Optimized scheduling systems, maintained sterilization protocols, and assisted in complex endodontic procedures requiring high precision and attention to detail.
-                </p>
             </div>
         </div>
     </section>
 
-
-    <section id="achievements" class="py-24 px-6 max-w-6xl mx-auto">
-        <h2 class="text-3xl font-bold text-white mb-12 flex items-center gap-4 opacity-0 animate-fade-in-up">
-            <span class="text-tech-secondary font-mono text-xl">05.</span> Achievements
+    <!-- Technical Projects -->
+    <section id="projects" class="py-20 px-6 max-w-5xl mx-auto">
+        <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
+            <span class="text-teal-500 font-mono text-base">04.</span> Technical Projects
             <span class="h-px bg-zinc-800 flex-grow"></span>
         </h2>
+        <div class="grid lg:grid-cols-2 gap-6">
 
-        <div class="grid md:grid-cols-2 gap-8">
-            
-            <div class="glass-panel p-8 rounded-2xl border border-white/5 relative overflow-hidden group opacity-0 animate-fade-in-up delay-100 hover:border-tech-secondary/30 transition-all">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-tech-secondary/10 rounded-full blur-[40px] -translate-y-1/2 translate-x-1/2 group-hover:bg-tech-secondary/20 transition-all duration-500"></div>
-                
-                <h3 class="text-xl font-bold text-white mb-8 flex items-center gap-3">
-                    <svg class="w-6 h-6 text-tech-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
-                    Conference Presentations
-                </h3>
-
-                <div class="space-y-8">
-                    <div class="relative pl-6 border-l-2 border-zinc-800 hover:border-tech-secondary transition-colors group/item">
-                        <span class="absolute -left-[5px] top-2 w-2.5 h-2.5 rounded-full bg-zinc-800 group-hover/item:bg-tech-secondary transition-colors"></span>
-                        <h4 class="text-lg font-bold text-white">Evolution Conference 2025</h4>
-                        <p class="text-xs font-mono text-zinc-500 mt-1 mb-2">Athens, GA • June 2025</p>
-                        <div class="inline-block px-3 py-1 bg-white/5 rounded border border-white/10 text-sm text-zinc-300 italic">
-                            "Collective Behavior of Daphnia"
+            <!-- ORION Card -->
+            <div class="panel rounded-xl overflow-hidden group transition-all hover:border-teal-500/30 flex flex-col">
+                <div class="relative h-40 overflow-hidden">
+                    <img src="./ORION_image.jpg" alt="ORION Interface" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"/>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#18181b] via-[#18181b]/70 to-teal-900/20"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-teal-600/8 to-transparent"></div>
+                    <div class="absolute bottom-3 left-5 right-5">
+                        <div class="flex items-center gap-2 mb-0.5">
+                            <span class="font-mono text-lg font-bold text-white tracking-tight">ORION</span>
+                            <span class="px-1.5 py-0.5 bg-teal-500/15 border border-teal-500/25 rounded-full text-teal-300 text-[8px] font-mono uppercase tracking-widest backdrop-blur-sm">In Development</span>
                         </div>
-                    </div>
-
-                    <div class="relative pl-6 border-l-2 border-zinc-800 hover:border-tech-secondary transition-colors group/item">
-                        <span class="absolute -left-[5px] top-2 w-2.5 h-2.5 rounded-full bg-zinc-800 group-hover/item:bg-tech-secondary transition-colors"></span>
-                        <h4 class="text-lg font-bold text-white">CIRE Research Conference</h4>
-                        <p class="text-xs font-mono text-zinc-500 mt-1 mb-2">New York, NY • Aug 2024</p>
-                        <div class="inline-block px-3 py-1 bg-white/5 rounded border border-white/10 text-sm text-zinc-300 italic">
-                            "Collective Behavior of Daphnia"
-                        </div>
+                        <p class="text-teal-200/50 text-[9px] font-mono">Omniscient Reasoning &amp; Intelligence Operations Network</p>
                     </div>
                 </div>
-            </div>
-
-            <div class="glass-panel p-8 rounded-2xl border border-white/5 relative overflow-hidden group opacity-0 animate-fade-in-up delay-200 hover:border-tech-primary/30 transition-all">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-tech-primary/10 rounded-full blur-[40px] -translate-y-1/2 translate-x-1/2 group-hover:bg-tech-primary/20 transition-all duration-500"></div>
-
-                <h3 class="text-xl font-bold text-white mb-8 flex items-center gap-3">
-                    <svg class="w-6 h-6 text-tech-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    Honors & Grants
-                </h3>
-
-                <div class="bg-gradient-to-br from-zinc-900 to-black border border-zinc-800 p-6 rounded-xl relative overflow-hidden group/award">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="p-3 bg-tech-primary/10 rounded-lg text-tech-primary">
-                            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 3.214L13 21l-2.286-6.857L5 12l5.714-3.214L13 3z" /></svg>
-                        </div>
-                        <span class="font-mono text-xl font-bold text-tech-primary">$2,000</span>
-                    </div>
-                    
-                    <h4 class="text-lg font-bold text-white mb-2">Summer Research Program</h4>
-                    <p class="text-xs font-mono text-zinc-500 mb-4">Queens College • Aug 2024</p>
-                    
-                    <p class="text-sm text-zinc-400 leading-relaxed">
-                        Awarded for outstanding contribution to the Undergraduate Research Program. Recognized for commitment to scholarly inquiry and excellence in biophysical computation.
+                <div class="p-6 pt-4 flex-1 flex flex-col">
+                    <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+                        A JARVIS-inspired AI assistant designed as a modular brain system for future robotics platforms.
+                        Built on a FastAPI/Python backend with extensible subsystem architecture, orchestrating task planning,
+                        memory, and real-time decision-making.
                     </p>
+                    <div class="flex flex-wrap gap-1.5 mb-4">
+                        <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Python</span>
+                        <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">FastAPI</span>
+                        <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">LLM Integration</span>
+                        <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Agentic Planning</span>
+                    </div>
+                    <div class="text-[10px] text-zinc-600 mb-3">Built with <span class="text-zinc-400">Swan Yi Htet</span> &#8212; Columbia University</div>
+                    <div class="mt-auto pt-3 border-t border-zinc-800/60">
+                        <div class="flex items-center gap-2 text-[10px] text-zinc-600">
+                            <span class="w-1.5 h-1.5 bg-teal-500 rounded-full animate-pulse"></span>
+                            <span class="font-mono">Phase 1 Complete</span>
+                            <span class="mx-1.5 text-zinc-800">|</span>
+                            <span class="font-mono">Private Repository</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ATHENA Card -->
+            <div class="panel rounded-xl overflow-hidden group transition-all hover:border-accent-500/30 flex flex-col">
+                <div class="relative h-40 overflow-hidden">
+                    <img src="./Athena.png" alt="ATHENA Mars Simulation" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"/>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#18181b] via-[#18181b]/60 to-amber-900/10"></div>
+                    <div class="absolute bottom-3 left-5 right-5">
+                        <div class="flex items-center gap-2 mb-0.5">
+                            <span class="font-mono text-lg font-bold text-white tracking-tight">ATHENA</span>
+                            <span class="px-1.5 py-0.5 bg-accent-500/15 border border-accent-500/25 rounded-full text-accent-300 text-[8px] font-mono uppercase tracking-widest backdrop-blur-sm">Live</span>
+                        </div>
+                        <p class="text-amber-200/50 text-[9px] font-mono">Autonomous Terrain &amp; Hazard Exploration Navigation Agent</p>
+                    </div>
+                </div>
+                <div class="p-6 pt-4 flex-1 flex flex-col">
+                    <p class="text-zinc-400 text-sm leading-relaxed mb-3">
+                        An interactive 3D rover autonomy simulator with real-time A* pathfinding visualization, infinite procedural terrain, and a live 3D engineering viewport.
+                    </p>
+                    <p class="text-zinc-600 text-[10px] italic mb-4">
+                        Currently on Mars. Future environments including Venus, Europa, and Titan will introduce unique gravity, atmospheric, and terrain constraints.
+                    </p>
+                    <div class="flex flex-wrap gap-1.5 mb-4">
+                        <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">React</span>
+                        <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Three.js</span>
+                        <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">A* Pathfinding</span>
+                        <span class="px-2 py-0.5 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Procedural Gen</span>
+                    </div>
+                    <div class="text-[10px] text-zinc-600 mb-3">Built with <span class="text-zinc-400">Swan Yi Htet</span> &#8212; Columbia University</div>
+                    <div class="mt-auto pt-3 border-t border-zinc-800/60 flex flex-wrap gap-2">
+                        <a href="https://shtet100.github.io/ATHENA/" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-accent-500 hover:bg-amber-400 text-black rounded-lg font-bold text-[11px] transition-all shadow-[0_0_14px_rgba(245,158,11,0.12)]">
+                            Launch Demo <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                        <a href="https://github.com/shtet100/ATHENA" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-zinc-300 rounded-lg text-[11px] transition-all">
+                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                            GitHub
+                        </a>
+                    </div>
                 </div>
             </div>
 
         </div>
     </section>
 
-
-    <section id="skills" class="py-24 px-6 max-w-6xl mx-auto">
-        <h2 class="text-3xl font-bold text-white mb-12 flex items-center gap-4 opacity-0 animate-fade-in-up">
-            <span class="text-tech-primary font-mono text-xl">06.</span> Technical Stack
+    <!-- Achievements -->
+    <section id="achievements" class="py-20 px-6 max-w-5xl mx-auto">
+        <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
+            <span class="text-accent-500 font-mono text-base">05.</span> Achievements
             <span class="h-px bg-zinc-800 flex-grow"></span>
         </h2>
-
-        <div class="glass-panel p-8 rounded-2xl border border-white/5 opacity-0 animate-fade-in-up delay-100">
-            <div class="grid md:grid-cols-2 gap-12">
-                <div>
-                    <h3 class="text-tech-secondary font-mono text-sm uppercase tracking-wider mb-6 flex items-center">
-                        <span class="w-2 h-2 bg-tech-secondary rounded-full mr-3"></span>
-                        Languages
-                    </h3>
-                    <div class="flex flex-wrap gap-3">
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-secondary transition-all cursor-default">Python</span>
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-secondary transition-all cursor-default">MATLAB</span>
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-secondary transition-all cursor-default">C++</span>
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-secondary transition-all cursor-default">Java</span>
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-secondary transition-all cursor-default">JavaScript</span>
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-secondary transition-all cursor-default">Mathematica</span>
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Conferences -->
+            <div class="panel p-7 rounded-xl relative overflow-hidden group hover:border-teal-500/25 transition-all">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-teal-500/8 rounded-full blur-[35px] -translate-y-1/2 translate-x-1/2 group-hover:bg-teal-500/15 transition-all"></div>
+                <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                    Presentations
+                </h3>
+                <div class="space-y-6">
+                    <div class="relative pl-5 border-l border-zinc-800 hover:border-teal-500 transition-colors group/t">
+                        <span class="absolute -left-[3.5px] top-1.5 w-1.5 h-1.5 rounded-full bg-zinc-700 group-hover/t:bg-teal-500 transition-colors"></span>
+                        <h4 class="text-sm font-bold text-white">Evolution Conference 2025</h4>
+                        <p class="text-[10px] font-mono text-zinc-600 mt-0.5 mb-1.5">Athens, GA &bull; June 2025</p>
+                        <span class="inline-block px-2.5 py-0.5 bg-white/5 rounded border border-white/8 text-xs text-zinc-400 italic">"Collective Behavior of Daphnia"</span>
+                    </div>
+                    <div class="relative pl-5 border-l border-zinc-800 hover:border-teal-500 transition-colors group/t">
+                        <span class="absolute -left-[3.5px] top-1.5 w-1.5 h-1.5 rounded-full bg-zinc-700 group-hover/t:bg-teal-500 transition-colors"></span>
+                        <h4 class="text-sm font-bold text-white">CIRE Research Conference</h4>
+                        <p class="text-[10px] font-mono text-zinc-600 mt-0.5 mb-1.5">New York, NY &bull; Aug 2024</p>
+                        <span class="inline-block px-2.5 py-0.5 bg-white/5 rounded border border-white/8 text-xs text-zinc-400 italic">"Collective Behavior of Daphnia"</span>
                     </div>
                 </div>
-
-                <div>
-                    <h3 class="text-tech-primary font-mono text-sm uppercase tracking-wider mb-6 flex items-center">
-                        <span class="w-2 h-2 bg-tech-primary rounded-full mr-3"></span>
-                        Data & Tools
-                    </h3>
-                    <div class="flex flex-wrap gap-3">
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-primary transition-all cursor-default">Pandas</span>
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-primary transition-all cursor-default">NumPy</span>
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-primary transition-all cursor-default">Matplotlib</span>
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-primary transition-all cursor-default">Seaborn</span>
-                        <span class="px-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-sm hover:text-white hover:border-tech-primary transition-all cursor-default">Linux</span>
+            </div>
+            <!-- Grant -->
+            <div class="panel p-7 rounded-xl relative overflow-hidden group hover:border-accent-500/25 transition-all">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-accent-500/8 rounded-full blur-[35px] -translate-y-1/2 translate-x-1/2 group-hover:bg-accent-500/15 transition-all"></div>
+                <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-accent-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Honors &amp; Grants
+                </h3>
+                <div class="bg-gradient-to-br from-zinc-900 to-black border border-zinc-800 p-5 rounded-lg">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="p-2 bg-accent-500/10 rounded-lg text-accent-500">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 3.214L13 21l-2.286-6.857L5 12l5.714-3.214L13 3z"/></svg>
+                        </div>
+                        <span class="font-mono text-lg font-bold text-accent-500">$2,000</span>
                     </div>
+                    <h4 class="text-sm font-bold text-white mb-1">Summer Research Program</h4>
+                    <p class="text-[10px] font-mono text-zinc-600 mb-3">Queens College &bull; Aug 2024</p>
+                    <p class="text-xs text-zinc-500 leading-relaxed">Awarded for outstanding contribution to the Undergraduate Research Program. Recognized for commitment to scholarly inquiry and excellence in biophysical computation.</p>
                 </div>
             </div>
         </div>
     </section>
 
-
-    <section id="contact" class="py-24 px-6 relative z-10">
-        <div class="max-w-4xl mx-auto text-center">
-            
-            <div class="inline-block mb-4 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs font-mono">
-                System.out.println("Hello World");
+    <!-- Skills -->
+    <section id="skills" class="py-20 px-6 max-w-5xl mx-auto">
+        <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
+            <span class="text-teal-500 font-mono text-base">06.</span> Technical Stack
+            <span class="h-px bg-zinc-800 flex-grow"></span>
+        </h2>
+        <div class="grid md:grid-cols-3 gap-4">
+            <div class="panel p-6 rounded-xl">
+                <h3 class="text-accent-500 font-mono text-[10px] uppercase tracking-widest mb-4 flex items-center"><span class="w-1.5 h-1.5 bg-accent-500 rounded-full mr-2"></span>Languages</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-accent-500/40 transition-all cursor-default">Python</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-accent-500/40 transition-all cursor-default">C++</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-accent-500/40 transition-all cursor-default">Java</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-accent-500/40 transition-all cursor-default">JavaScript</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-accent-500/40 transition-all cursor-default">MATLAB</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-accent-500/40 transition-all cursor-default">SQL</span>
+                </div>
             </div>
+            <div class="panel p-6 rounded-xl">
+                <h3 class="text-teal-400 font-mono text-[10px] uppercase tracking-widest mb-4 flex items-center"><span class="w-1.5 h-1.5 bg-teal-500 rounded-full mr-2"></span>ML &amp; Data</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-teal-500/40 transition-all cursor-default">PyTorch</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-teal-500/40 transition-all cursor-default">NumPy</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-teal-500/40 transition-all cursor-default">Pandas</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-teal-500/40 transition-all cursor-default">OpenCV</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-teal-500/40 transition-all cursor-default">Matplotlib</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-teal-500/40 transition-all cursor-default">Seaborn</span>
+                </div>
+            </div>
+            <div class="panel p-6 rounded-xl">
+                <h3 class="text-zinc-500 font-mono text-[10px] uppercase tracking-widest mb-4 flex items-center"><span class="w-1.5 h-1.5 bg-zinc-600 rounded-full mr-2"></span>Tools</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-zinc-500/40 transition-all cursor-default">Git</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-zinc-500/40 transition-all cursor-default">Linux</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-zinc-500/40 transition-all cursor-default">React</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-zinc-500/40 transition-all cursor-default">Three.js</span>
+                    <span class="px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-300 font-mono text-xs hover:text-white hover:border-zinc-500/40 transition-all cursor-default">Mathematica</span>
+                </div>
+            </div>
+        </div>
+    </section>
 
-            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6 tracking-tight">
-                Ready to <span class="text-transparent bg-clip-text bg-gradient-to-r from-tech-primary to-tech-secondary">Collaborate?</span>
+    <!-- Contact -->
+    <section id="contact" class="py-20 px-6 relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="inline-block mb-3 px-3 py-1 rounded-full bg-white/5 border border-white/8 text-zinc-500 text-[10px] font-mono">System.out.println("Hello World");</div>
+            <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-5 tracking-tight">
+                Ready to <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent-500 to-teal-400">Collaborate?</span>
             </h2>
-            
-            <p class="text-zinc-400 text-lg mb-12 max-w-xl mx-auto leading-relaxed">
-                I am actively seeking opportunities in software engineering and research. Whether you have a role to discuss or simply want to connect, please don't hesitate to reach out.
+            <p class="text-zinc-500 mb-10 max-w-lg mx-auto leading-relaxed">
+                Actively seeking opportunities in software engineering, computer vision, and AI research. Whether you have a role to discuss or simply want to connect, please reach out.
             </p>
-
-            <div class="grid sm:grid-cols-3 gap-4 mb-12">
-                <a href="mailto:davidjyoung1224@gmail.com" class="glass-panel p-6 rounded-xl border border-white/5 hover:border-tech-primary/50 group transition-all duration-300">
-                    <div class="w-10 h-10 mx-auto bg-zinc-900 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                        <svg class="w-5 h-5 text-tech-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <div class="grid sm:grid-cols-3 gap-3 mb-10">
+                <a href="mailto:davidjyoung1224@gmail.com" class="panel p-5 rounded-xl hover:border-accent-500/40 group transition-all">
+                    <div class="w-9 h-9 mx-auto bg-zinc-900 rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <svg class="w-4 h-4 text-accent-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                     </div>
-                    <h4 class="text-white font-medium mb-1">Email</h4>
-                    <p class="text-zinc-500 text-xs font-mono">davidjyoung1224@gmail.com</p>
+                    <h4 class="text-white font-medium text-sm mb-0.5">Email</h4>
+                    <p class="text-zinc-600 text-[10px] font-mono">davidjyoung1224@gmail.com</p>
                 </a>
-
-                <a href="https://linkedin.com/in/david-young-985718312" target="_blank" class="glass-panel p-6 rounded-xl border border-white/5 hover:border-[#0077b5]/50 group transition-all duration-300">
-                    <div class="w-10 h-10 mx-auto bg-zinc-900 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                        <svg class="w-5 h-5 text-[#0077b5]" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.761 0 5-2.239 5-5v-14c0-2.761-2.239-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                <a href="https://linkedin.com/in/david-young-985718312" target="_blank" class="panel p-5 rounded-xl hover:border-[#0077b5]/40 group transition-all">
+                    <div class="w-9 h-9 mx-auto bg-zinc-900 rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <svg class="w-4 h-4 text-[#0077b5]" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.761 0 5-2.239 5-5v-14c0-2.761-2.239-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
                     </div>
-                    <h4 class="text-white font-medium mb-1">LinkedIn</h4>
-                    <p class="text-zinc-500 text-xs font-mono">Connect</p>
+                    <h4 class="text-white font-medium text-sm mb-0.5">LinkedIn</h4>
+                    <p class="text-zinc-600 text-[10px] font-mono">Connect</p>
                 </a>
-
-                <a href="https://github.com/dyoung1224" target="_blank" class="glass-panel p-6 rounded-xl border border-white/5 hover:border-white/50 group transition-all duration-300">
-                    <div class="w-10 h-10 mx-auto bg-zinc-900 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                <a href="https://github.com/dyoung1224" target="_blank" class="panel p-5 rounded-xl hover:border-white/30 group transition-all">
+                    <div class="w-9 h-9 mx-auto bg-zinc-900 rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
                     </div>
-                    <h4 class="text-white font-medium mb-1">GitHub</h4>
-                    <p class="text-zinc-500 text-xs font-mono">Follow</p>
+                    <h4 class="text-white font-medium text-sm mb-0.5">GitHub</h4>
+                    <p class="text-zinc-600 text-[10px] font-mono">Follow</p>
                 </a>
             </div>
-
-            <a href="mailto:davidjyoung1224@gmail.com" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-tech-primary to-emerald-600 text-black font-bold rounded-full shadow-[0_0_30px_rgba(16,185,129,0.3)] hover:shadow-[0_0_50px_rgba(16,185,129,0.5)] hover:scale-105 transition-all duration-300">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            <a href="mailto:davidjyoung1224@gmail.com" class="inline-flex items-center gap-2 px-7 py-3 bg-gradient-to-r from-accent-500 to-amber-600 text-black font-bold text-sm rounded-full shadow-[0_0_28px_rgba(245,158,11,0.25)] hover:shadow-[0_0_40px_rgba(245,158,11,0.4)] hover:scale-105 transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                 Send Message
             </a>
-
         </div>
     </section>
 
-
-    <footer class="py-8 text-center border-t border-white/5 mt-12">
-        <p class="text-zinc-600 font-mono text-xs">
-            © 2026 David Young. Built from scratch.
-        </p>
+    <footer class="py-6 text-center border-t border-white/5 mt-8">
+        <p class="text-zinc-700 font-mono text-[10px]">&copy; 2026 David Young. All rights reserved.</p>
     </footer>
 
     <script>
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
+        // Scroll fade-in observer
         const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.animationPlayState = 'running';
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.animate-fade-in-up').forEach(el => {
-            el.style.animationPlayState = 'paused'; // Start paused
-            observer.observe(el);
-        });
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.style.animationPlayState = 'running'; observer.unobserve(entry.target); } });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.animate-fade-up').forEach(el => { el.style.animationPlayState = 'paused'; observer.observe(el); });
     </script>
 
     <script>
-        const canvas = document.getElementById('neural-canvas');
+        // Particle network background
+        const canvas = document.getElementById('particle-canvas');
         const ctx = canvas.getContext('2d');
-        let width, height;
-        let particles = [];
+        let width, height, particles = [];
+        const COUNT = 80;
+        const CONNECT_DIST = 160;
+        const SPEED = 0.3;
 
-        // Configuration
-        const particleCount = 60; // "Low-key" amount (not crowded)
-        const connectionDistance = 150;
-        const speed = 0.3; // "Chill" speed
-
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        }
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
 
         class Particle {
             constructor() {
                 this.x = Math.random() * width;
                 this.y = Math.random() * height;
-                this.vx = (Math.random() - 0.5) * speed;
-                this.vy = (Math.random() - 0.5) * speed;
-                this.size = Math.random() * 2 + 1;
+                this.vx = (Math.random() - 0.5) * SPEED;
+                this.vy = (Math.random() - 0.5) * SPEED;
+                this.size = Math.random() * 2 + 0.8;
             }
-
             update() {
-                this.x += this.vx;
-                this.y += this.vy;
-
-                // Bounce off edges
+                this.x += this.vx; this.y += this.vy;
                 if (this.x < 0 || this.x > width) this.vx *= -1;
                 if (this.y < 0 || this.y > height) this.vy *= -1;
             }
-
             draw() {
-                ctx.fillStyle = 'rgba(16, 185, 129, 0.5)'; // Emerald-500
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.6)';
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                // Soft glow ring
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * 4, 0, Math.PI * 2);
                 ctx.fill();
             }
         }
 
         function init() {
             resize();
-            for (let i = 0; i < particleCount; i++) {
-                particles.push(new Particle());
-            }
+            particles = [];
+            for (let i = 0; i < COUNT; i++) particles.push(new Particle());
         }
 
         function animate() {
             ctx.clearRect(0, 0, width, height);
-            
             for (let i = 0; i < particles.length; i++) {
                 particles[i].update();
                 particles[i].draw();
-
-                // Draw connections (Graph Theory / Neural Net feel)
-                for (let j = i; j < particles.length; j++) {
+                for (let j = i + 1; j < particles.length; j++) {
                     const dx = particles[i].x - particles[j].x;
                     const dy = particles[i].y - particles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < connectionDistance) {
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < CONNECT_DIST) {
+                        const alpha = (1 - dist / CONNECT_DIST) * 0.4;
                         ctx.beginPath();
-                        ctx.strokeStyle = `rgba(139, 92, 246, ${1 - distance / connectionDistance})`; // Violet fade
-                        ctx.lineWidth = 0.5;
+                        ctx.strokeStyle = `rgba(20, 184, 166, ${alpha})`;
+                        ctx.lineWidth = 0.6;
                         ctx.moveTo(particles[i].x, particles[i].y);
                         ctx.lineTo(particles[j].x, particles[j].y);
                         ctx.stroke();
                     }
                 }
             }
-
             requestAnimationFrame(animate);
         }
 
-        window.addEventListener('resize', resize);
         init();
         animate();
+        window.addEventListener('resize', () => { resize(); });
     </script>
-
 </body>
 </html>
