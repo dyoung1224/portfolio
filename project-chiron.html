@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHIRON · Robot Motor Cortex | David Young</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Sora', 'sans-serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        chi: {
+                            400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e',
+                            bg: '#050a0c', panel: '#0a1315', border: '#133539'
+                        },
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.8s ease-out forwards',
+                        'scan': 'scan 3s ease-in-out infinite',
+                        'blink': 'blink 1.5s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeUp: { '0%': { opacity: '0', transform: 'translateY(16px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        scan: { '0%,100%': { transform: 'translateX(-10%)', opacity: '0.3' }, '50%': { transform: 'translateX(10%)', opacity: '0.8' } },
+                        blink: { '0%,100%': { opacity: '1' }, '50%': { opacity: '0.3' } },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #050a0c; color: #d4d4d8; overflow-x: hidden; }
+        .blueprint-grid {
+            background-image:
+                linear-gradient(rgba(45,212,191,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45,212,191,0.04) 1px, transparent 1px),
+                linear-gradient(rgba(45,212,191,0.09) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45,212,191,0.09) 1px, transparent 1px);
+            background-size: 12px 12px, 12px 12px, 60px 60px, 60px 60px;
+        }
+        .panel { background: rgba(10,19,21,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(45,212,191,0.12); }
+        .panel-raised { background: linear-gradient(145deg, rgba(19,53,57,0.5), rgba(10,19,21,0.8)); border: 1px solid rgba(45,212,191,0.18); }
+        .tech-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #2dd4bf; }
+        .callout-line {
+            position: absolute;
+            border-left: 1px dashed rgba(45,212,191,0.35);
+            border-top: 1px dashed rgba(45,212,191,0.35);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050a0c; }
+        ::-webkit-scrollbar-thumb { background: #133539; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #14b8a6; }
+        .corner-bracket::before, .corner-bracket::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-color: rgba(45,212,191,0.6);
+        }
+        .corner-bracket::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+        .corner-bracket::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+        .video-frame {
+            position: relative;
+            border: 1px solid rgba(45,212,191,0.25);
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 20px 60px -10px rgba(20,184,166,0.15), 0 0 80px -20px rgba(45,212,191,0.2);
+        }
+        .measure-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #2dd4bf; background: rgba(5,10,12,0.9); padding: 2px 6px; border: 1px solid rgba(45,212,191,0.3); border-radius: 3px; letter-spacing: 0.05em; }
+        .ascii-diagram { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; color: rgba(45,212,191,0.85); white-space: pre; }
+        pre { font-family: 'JetBrains Mono', monospace; }
+        .stat-num { font-feature-settings: 'tnum'; }
+
+        /* Architecture diagram */
+        .arch-diagram { max-width: 780px; margin: 0 auto; font-family: 'JetBrains Mono', monospace; }
+        .arch-frame { border: 1.5px solid rgba(45,212,191,0.35); background: rgba(10,19,21,0.45); border-radius: 4px; padding: 22px; position: relative; }
+        .arch-header { text-align: center; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px dashed rgba(45,212,191,0.2); }
+        .arch-header-title { color: white; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; }
+        .arch-header-sub { color: rgba(45,212,191,0.95); font-size: 11px; margin-top: 4px; letter-spacing: 0.05em; }
+        .arch-node { border: 1px solid rgba(45,212,191,0.3); background: linear-gradient(145deg, rgba(45,212,191,0.1), rgba(45,212,191,0.03)); border-radius: 3px; padding: 11px 14px; text-align: center; transition: all 0.25s; }
+        .arch-node:hover { border-color: rgba(45,212,191,0.6); transform: translateY(-1px); }
+        .arch-node-name { color: white; font-size: 12px; font-weight: 500; }
+        .arch-node-meta { color: rgba(167,232,226,0.78); font-size: 10px; margin-top: 3px; letter-spacing: 0.02em; }
+        .arch-node-primary { border-color: rgba(45,212,191,0.55); background: linear-gradient(145deg, rgba(45,212,191,0.18), rgba(45,212,191,0.06)); box-shadow: 0 0 20px -8px rgba(45,212,191,0.4); }
+        .arch-parallel-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .arch-flow { height: 22px; position: relative; }
+        .arch-flow::before { content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 15px; background: rgba(45,212,191,0.5); transform: translateX(-0.5px); }
+        .arch-flow::after { content: ''; position: absolute; left: 50%; top: 12px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid rgba(45,212,191,0.7); transform: translateX(-4px); }
+        .arch-merge-3 { height: 32px; position: relative; }
+        .arch-merge-3-b { position: absolute; top: 0; width: 1px; height: 14px; background: rgba(45,212,191,0.5); }
+        .arch-merge-3-l { left: 16.67%; }
+        .arch-merge-3-c { left: 50%; transform: translateX(-0.5px); }
+        .arch-merge-3-r { right: 16.67%; }
+        .arch-merge-3-bar { position: absolute; top: 14px; left: 16.67%; right: 16.67%; height: 1px; background: rgba(45,212,191,0.5); }
+        .arch-merge-3-tail { position: absolute; top: 14px; left: 50%; width: 1px; height: 12px; background: rgba(45,212,191,0.5); transform: translateX(-0.5px); }
+        .arch-merge-3-arrow { position: absolute; top: 26px; left: 50%; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid rgba(45,212,191,0.7); transform: translateX(-4px); }
+        .arch-bridge { display: flex; flex-direction: column; align-items: center; padding: 2px 0; }
+        .arch-bridge-line { width: 1px; height: 14px; background: rgba(45,212,191,0.5); }
+        .arch-bridge-label { font-size: 10px; color: rgba(45,212,191,0.95); letter-spacing: 0.14em; text-transform: uppercase; padding: 5px 14px; background: rgba(45,212,191,0.05); border: 1px solid rgba(45,212,191,0.3); border-radius: 3px; margin: 4px 0; }
+        .arch-bridge-line-arrow { width: 1px; height: 16px; background: rgba(45,212,191,0.5); position: relative; }
+        .arch-bridge-line-arrow::after { content: ''; position: absolute; bottom: -6px; left: 50%; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid rgba(45,212,191,0.8); transform: translateX(-4px); }
+        .arch-node + .arch-flow + .arch-node { margin-top: 0; }
+        .arch-parallel-3 + .arch-merge-3 { margin-bottom: 0; }
+        @media (max-width: 640px) {
+            .arch-parallel-3 { grid-template-columns: 1fr; gap: 8px; }
+            .arch-merge-3-l, .arch-merge-3-r, .arch-merge-3-bar { display: none; }
+        }
+    </style>
+</head>
+<body class="selection:bg-chi-500/30 selection:text-white">
+
+    <!-- Background atmosphere -->
+    <div class="fixed inset-0 -z-50">
+        <div class="absolute inset-0 bg-[#050a0c]"></div>
+        <div class="absolute inset-0 blueprint-grid opacity-80"></div>
+        <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-chi-500/10 rounded-full blur-[140px]"></div>
+        <div class="absolute bottom-0 left-[10%] w-[500px] h-[500px] bg-chi-600/8 rounded-full blur-[130px]"></div>
+        <div class="absolute top-[30%] left-[50%] w-[400px] h-[400px] bg-cyan-500/5 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 bg-chi-bg/80 backdrop-blur-md border-b border-chi-border/50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-chi-400 transition-colors group">
+                <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>return to portfolio</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-chi-400">
+                    <span class="w-1.5 h-1.5 bg-chi-500 rounded-full animate-blink"></span>
+                    ACTIVE
+                </span>
+                <span class="font-mono text-[10px] text-zinc-500 border border-chi-border px-2.5 py-1 rounded-sm tracking-widest">SYSTEM_ID: CHI_01</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="pt-32 pb-16 px-6 max-w-7xl mx-auto relative">
+        <div class="grid lg:grid-cols-12 gap-10 items-start">
+
+            <!-- Left: headline + overview -->
+            <div class="lg:col-span-7 relative">
+                <!-- Technical label -->
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="tech-label">ORION / MOTOR_CORTEX</span>
+                    <span class="h-px flex-grow bg-gradient-to-r from-chi-500/40 to-transparent"></span>
+                </div>
+
+                <!-- Mega title with measurement callouts -->
+                <div class="relative mb-8">
+                    <h1 class="font-display text-6xl md:text-8xl font-extrabold text-white tracking-tight leading-[0.9] mb-4">
+                        CHI<span class="text-chi-400">R</span>ON
+                    </h1>
+                    <p class="font-mono text-sm text-chi-400/80 tracking-wider">
+                        Cybernetic Hardware Interface for Robotic Operations &amp; Networking
+                    </p>
+                    <!-- Decorative corner marks -->
+                    <div class="absolute -top-2 -left-2 w-3 h-3 border-t border-l border-chi-500/60"></div>
+                    <div class="absolute -bottom-2 -right-2 w-3 h-3 border-b border-r border-chi-500/60"></div>
+                </div>
+
+                <p class="text-lg text-zinc-300 leading-relaxed mb-4 font-light">
+                    CHIRON is a <span class="text-chi-300">robot motor cortex</span> that translates high-level commands into physically intelligent motion. It measures its own gripper, reasons about object geometry, plans collision-free paths, and executes pick-and-place sequences with automatic failure recovery.
+                </p>
+                <p class="text-zinc-400 leading-relaxed mb-8">
+                    The entire system runs in MuJoCo simulation at ~500 Hz with a live 3D viewer and browser dashboard. No external planning library required.
+                </p>
+
+                <!-- CTAs -->
+                <div class="flex flex-wrap gap-3 mb-10">
+                    <a href="https://github.com/shtet100/CHIRON" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 bg-chi-500 hover:bg-chi-400 text-black font-bold text-sm rounded-md transition-all shadow-[0_0_22px_rgba(20,184,166,0.3)]">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                        Source on GitHub
+                    </a>
+                    <a href="#demo" class="inline-flex items-center gap-2 px-5 py-3 bg-transparent border border-chi-500/40 hover:border-chi-500/80 text-chi-400 text-sm rounded-md transition-all">
+                        Watch Demonstration
+                    </a>
+                </div>
+
+                <!-- Key stats grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="relative p-4 bg-chi-bg border border-chi-border/70 rounded-sm corner-bracket">
+                        <div class="text-2xl font-display font-bold text-white stat-num">~500<span class="text-sm text-chi-400 ml-1">Hz</span></div>
+                        <div class="tech-label mt-1">Physics Tick</div>
+                    </div>
+                    <div class="relative p-4 bg-chi-bg border border-chi-border/70 rounded-sm corner-bracket">
+                        <div class="text-2xl font-display font-bold text-white stat-num">5<span class="text-sm text-chi-400 ml-1">mm</span></div>
+                        <div class="tech-label mt-1">IK Tolerance</div>
+                    </div>
+                    <div class="relative p-4 bg-chi-bg border border-chi-border/70 rounded-sm corner-bracket">
+                        <div class="text-2xl font-display font-bold text-white stat-num">9<span class="text-sm text-chi-400 ml-1">phase</span></div>
+                        <div class="tech-label mt-1">Sequencer</div>
+                    </div>
+                    <div class="relative p-4 bg-chi-bg border border-chi-border/70 rounded-sm corner-bracket">
+                        <div class="text-2xl font-display font-bold text-white stat-num">0</div>
+                        <div class="tech-label mt-1">Hardcoded Dims</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: meta info block -->
+            <div class="lg:col-span-5">
+                <div class="panel-raised rounded-sm p-6 sticky top-24">
+                    <div class="flex items-start justify-between mb-6 pb-4 border-b border-chi-border/50">
+                        <div>
+                            <div class="tech-label mb-1">Project Classification</div>
+                            <div class="text-white font-display font-semibold">Robotics Control Stack</div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="inline-flex items-center gap-1.5 text-[10px] font-mono text-chi-400">
+                                <span class="w-1.5 h-1.5 bg-chi-500 rounded-full animate-blink"></span>
+                                IN_DEVELOPMENT
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 text-sm">
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Role</span>
+                            <span class="text-zinc-300 font-mono text-xs">Motor Cortex</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Port</span>
+                            <span class="text-zinc-300 font-mono text-xs">localhost:8200</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Ecosystem</span>
+                            <span class="text-zinc-300 font-mono text-xs">ORION</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Target Hw</span>
+                            <span class="text-zinc-300 font-mono text-xs">SO-ARM 101</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Simulation</span>
+                            <span class="text-zinc-300 font-mono text-xs">Franka Panda</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Language</span>
+                            <span class="text-zinc-300 font-mono text-xs">Python 3.11</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Timeline</span>
+                            <span class="text-zinc-300 font-mono text-xs">Jan 2026 - Present</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-chi-border/50">
+                        <div class="tech-label mb-2">Built By</div>
+                        <div class="flex flex-col gap-1">
+                            <div class="text-zinc-200 text-sm font-medium">David Young</div>
+                            <div class="text-zinc-500 text-[11px] font-mono">+ Swan Yi Htet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo video -->
+    <section id="demo" class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-6">
+            <span class="tech-label text-white">Fig 01 / Demonstration</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+            <span class="measure-tag">demo_001.mp4</span>
+        </div>
+        <div class="video-frame rounded-sm overflow-hidden bg-black">
+            <video autoplay muted loop playsinline class="w-full h-auto block">
+                <source src="./videos/chiron_demo.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <p class="mt-4 text-sm text-zinc-400 italic leading-relaxed max-w-3xl">
+            Pick-and-place with custom placement, stacking, and automatic stack decomposition. CHIRON detects the blue sphere blocking the cylinder and clears it autonomously before executing the command.
+        </p>
+    </section>
+
+    <!-- What It Does -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">01 / Pipeline Overview</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8">
+            <div class="md:col-span-7">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">What It Does</h2>
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    A pick-and-place command triggers a multi-stage intelligent pipeline: the gripper self-measures from the robot model, a cross-section profiler finds the optimal grip point on the target object, the scene analyzer computes collision-free transit corridors accounting for the full gripper envelope, and a 9-phase sequencer executes the motion with grasp verification, adaptive height selection, and automatic retry.
+                </p>
+                <p class="text-zinc-400 leading-relaxed">
+                    If the target is buried in a stack, CHIRON decomposes the task and clears obstructing objects first. One user command decomposes into multiple intelligent sub-steps.
+                </p>
+            </div>
+            <div class="md:col-span-5">
+                <div class="panel rounded-sm p-5 font-mono text-[11px] leading-relaxed">
+                    <div class="flex items-center gap-2 mb-3 pb-3 border-b border-chi-border/50">
+                        <span class="w-2 h-2 rounded-full bg-chi-500"></span>
+                        <span class="tech-label">Observed Behavior</span>
+                    </div>
+                    <div class="space-y-2 text-zinc-400">
+                        <div><span class="text-chi-400">01</span> &nbsp;Pick red cube <span class="text-zinc-600">→</span> green target</div>
+                        <div><span class="text-chi-400">02</span> &nbsp;Move target to new position</div>
+                        <div><span class="text-chi-400">03</span> &nbsp;Pick cylinder <span class="text-zinc-600">→</span> new target</div>
+                        <div><span class="text-chi-400">04</span> &nbsp;Stack sphere on cylinder</div>
+                        <div><span class="text-chi-400">05</span> &nbsp;Command: move cylinder</div>
+                        <div class="pl-6 text-zinc-500 italic">sphere obstructs target...</div>
+                        <div class="pl-6 text-chi-300">auto-clear sphere, then pick</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Self-measuring gripper -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">02 / Hardware Abstraction</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-6">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+                    Self-Measuring<br><span class="text-chi-400">Gripper</span>
+                </h2>
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    CHIRON inspects the MuJoCo model at startup and measures its own hand: finger offset from the hand body, pad contact height, pad bottom extent, maximum and minimum opening, and actuator range. Every dimension is read from the model geometry.
+                </p>
+                <p class="text-zinc-400 leading-relaxed mb-4">
+                    This means swapping the robot model (Franka Panda <span class="font-mono text-chi-400">→</span> SO-ARM 101 <span class="font-mono text-chi-400">→</span> any MJCF arm) requires zero code changes. CHIRON re-measures itself and adapts all grasp computations to the new gripper.
+                </p>
+                <div class="mt-6 inline-flex items-center gap-2 px-3 py-2 bg-chi-500/10 border border-chi-500/25 rounded-sm">
+                    <svg class="w-4 h-4 text-chi-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <span class="tech-label">No hardcoded gripper dimensions anywhere</span>
+                </div>
+            </div>
+            <div class="md:col-span-6">
+                <div class="panel-raised rounded-sm p-0 overflow-hidden">
+                    <div class="px-5 py-3 bg-chi-bg/80 border-b border-chi-border/50 flex items-center justify-between">
+                        <span class="tech-label">startup_log.txt</span>
+                        <div class="flex gap-1">
+                            <span class="w-2 h-2 bg-zinc-700 rounded-full"></span>
+                            <span class="w-2 h-2 bg-zinc-700 rounded-full"></span>
+                            <span class="w-2 h-2 bg-chi-500 rounded-full"></span>
+                        </div>
+                    </div>
+                    <div class="p-5 font-mono text-[11px] leading-loose text-zinc-400 space-y-1">
+                        <div><span class="text-chi-500">$</span> python main.py --render</div>
+                        <div class="text-zinc-600">[INFO] Loading MuJoCo model...</div>
+                        <div class="text-zinc-600">[INFO] Measuring gripper geometry...</div>
+                        <div class="mt-3 p-3 bg-chi-500/5 border-l-2 border-chi-500 text-chi-200">
+                            Gripper measured:<br>
+                            &nbsp;&nbsp;finger_offset = <span class="text-white">0.0962</span> m<br>
+                            &nbsp;&nbsp;pad_bottom &nbsp;&nbsp;= <span class="text-white">0.1084</span> m<br>
+                            &nbsp;&nbsp;opening &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= [<span class="text-white">0.0000</span>, <span class="text-white">0.0800</span>] m<br>
+                            &nbsp;&nbsp;pad_height &nbsp;&nbsp;= <span class="text-white">0.0331</span> m
+                        </div>
+                        <div class="text-zinc-600 mt-3">[READY] Dashboard: http://localhost:8200</div>
+                        <div class="text-chi-400"><span class="animate-blink">▊</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Grasp computation -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">03 / Geometry Reasoning</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight max-w-3xl">
+            Geometry-Based Grasp Computation
+        </h2>
+        <p class="text-zinc-300 leading-relaxed mb-10 max-w-3xl">
+            Given an object's shape and dimensions (from BROTEUS in production, from MuJoCo ground truth in simulation), the grasp computer finds the optimal grip through cross-section profiling.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <div class="panel-raised rounded-sm p-6">
+                <div class="tech-label mb-3">The Algorithm</div>
+                <ol class="space-y-3 text-sm text-zinc-300">
+                    <li class="flex gap-3">
+                        <span class="font-mono text-chi-400 flex-shrink-0">01</span>
+                        <span>Sample the object's width at 20 heights</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="font-mono text-chi-400 flex-shrink-0">02</span>
+                        <span>Find all heights where the width fits the gripper</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="font-mono text-chi-400 flex-shrink-0">03</span>
+                        <span>Select the widest cross-section (maximum contact area, maximum friction)</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="font-mono text-chi-400 flex-shrink-0">04</span>
+                        <span>Clamp so the entire finger pad contacts the surface, never gripping at the edge where half the pad is in empty air</span>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="panel-raised rounded-sm p-6">
+                <div class="tech-label mb-3">One Generic Algorithm, No Per-Shape Branches</div>
+                <div class="space-y-4 text-sm">
+                    <div class="pl-4 border-l-2 border-chi-500/40">
+                        <div class="text-white font-medium mb-1">Box / Cylinder</div>
+                        <div class="text-zinc-400 text-xs leading-relaxed">Constant width everywhere <span class="font-mono text-chi-400">→</span> highest valid point wins (least hangover), clamped by pad height</div>
+                    </div>
+                    <div class="pl-4 border-l-2 border-chi-500/40">
+                        <div class="text-white font-medium mb-1">Sphere</div>
+                        <div class="text-zinc-400 text-xs leading-relaxed">Equator wins naturally (widest cross-section). Gripper opens past the maximum diameter during approach</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel rounded-sm p-6 max-w-4xl">
+            <div class="tech-label mb-3">Grip Force</div>
+            <p class="text-zinc-300 text-sm leading-relaxed">
+                Close fully. The object physically blocks the fingers. The actuator force against the object <em>is</em> the grip force. This is how real parallel-jaw grippers work.
+            </p>
+        </div>
+    </section>
+
+    <!-- Scene-Aware Motion -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">04 / Motion Intelligence</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8 items-start mb-10">
+            <div class="md:col-span-7">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+                    Scene-Aware<br><span class="text-chi-400">Motion Planning</span>
+                </h2>
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    Every lateral move goes through strict <span class="font-mono text-chi-400">UP → ACROSS → DOWN</span> decomposition. The arm never moves horizontally below safe height. Each sub-move changes only one axis direction, so joint-space interpolation stays close to a straight Cartesian line.
+                </p>
+            </div>
+            <div class="md:col-span-5">
+                <div class="panel-raised rounded-sm p-6">
+                    <div class="tech-label mb-3">Motion Primitive</div>
+                    <div class="font-mono text-sm text-chi-400 space-y-1">
+                        <div>1. lift <span class="text-zinc-500">// up</span></div>
+                        <div>2. traverse <span class="text-zinc-500">// across</span></div>
+                        <div>3. descend <span class="text-zinc-500">// down</span></div>
+                    </div>
+                    <div class="mt-4 text-xs text-zinc-500 leading-relaxed">
+                        Never horizontal below safe height. One axis per sub-move.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transit height intelligence -->
+        <div class="grid md:grid-cols-3 gap-4 mb-8">
+            <div class="panel rounded-sm p-5 relative">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-6 h-6 rounded-full bg-chi-500/20 border border-chi-500/50 flex items-center justify-center text-chi-400 font-mono text-[10px]">A</span>
+                    <span class="tech-label">Approach Height</span>
+                </div>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                    Clears all objects with the <span class="text-white">full gripper envelope</span> (hand body + finger pads below). Prevents fingers from clipping objects during horizontal approach.
+                </p>
+            </div>
+            <div class="panel rounded-sm p-5 relative">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-6 h-6 rounded-full bg-chi-500/20 border border-chi-500/50 flex items-center justify-center text-chi-400 font-mono text-[10px]">B</span>
+                    <span class="tech-label">Carrying Height</span>
+                </div>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                    <span class="text-white">Path-specific corridor clearance</span>. Only clears objects near the actual transit path, not everything on the table. Accounts for how far the carried object hangs below the gripper.
+                </p>
+            </div>
+            <div class="panel rounded-sm p-5 relative">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-6 h-6 rounded-full bg-chi-500/20 border border-chi-500/50 flex items-center justify-center text-chi-400 font-mono text-[10px]">C</span>
+                    <span class="tech-label">Adaptive Height</span>
+                </div>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                    If the ideal carrying height is unreachable, <span class="text-white">steps down in 2cm increments</span> until finding a height that's IK-reachable <em>and</em> physically safe. Floor = table + hangover + gap.
+                </p>
+            </div>
+        </div>
+
+        <div class="panel-raised rounded-sm p-6 max-w-3xl">
+            <div class="tech-label mb-3">Retreat Logic</div>
+            <p class="text-zinc-300 text-sm leading-relaxed mb-3">
+                Every retreat goes <span class="font-mono text-chi-400">UP</span>: <code class="bg-chi-bg px-2 py-0.5 rounded text-chi-400 text-xs">max(carrying_z, place_z, approach_z)</code>
+            </p>
+            <p class="text-zinc-400 text-sm leading-relaxed">
+                After stacking an object at z=0.61, the arm retreats to z=0.70 (the carrying height). Never descends through what it just built.
+            </p>
+        </div>
+    </section>
+
+    <!-- Task Decomposition -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">05 / Task-Level Intelligence</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-6">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+                    Smart Task<br><span class="text-chi-400">Decomposition</span>
+                </h2>
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    When the target object is buried in a stack, CHIRON automatically plans a multi-step sequence.
+                </p>
+                <p class="text-zinc-400 leading-relaxed mb-4">
+                    The clear spot is computed by searching a grid within the arm's workspace for the position farthest from all existing objects and the final target location.
+                </p>
+                <p class="text-chi-300 font-medium text-sm mt-6 leading-relaxed">
+                    One user command, multiple intelligent sub-steps.
+                </p>
+            </div>
+            <div class="md:col-span-6">
+                <div class="panel-raised rounded-sm p-0 overflow-hidden">
+                    <div class="px-5 py-3 bg-chi-bg/80 border-b border-chi-border/50 flex items-center justify-between">
+                        <span class="tech-label">sequencer_log.txt</span>
+                        <span class="measure-tag">example</span>
+                    </div>
+                    <div class="p-5 font-mono text-[11px] leading-loose space-y-1">
+                        <div class="text-zinc-600"># User command:</div>
+                        <div class="text-white">pick green_cylinder</div>
+                        <div class="mt-3 p-3 bg-chi-500/5 border-l-2 border-chi-500">
+                            <div class="text-chi-300">TASK DECOMPOSITION:</div>
+                            <div class="text-zinc-400">'green_cylinder' has 1 object(s)</div>
+                            <div class="text-zinc-400">above it: ['blue_sphere'].</div>
+                            <div class="text-zinc-400">Clearing stack first.</div>
+                        </div>
+                        <div class="mt-3 text-yellow-300">CLEARING:</div>
+                        <div class="text-zinc-400">Moving 'blue_sphere' to</div>
+                        <div class="text-zinc-400">temp [0.35, 0.20]</div>
+                        <div class="pl-3 text-chi-400">→ picks sphere, places at clear spot</div>
+                        <div class="mt-3 text-chi-400">TARGET:</div>
+                        <div class="text-zinc-400">Picking 'green_cylinder'</div>
+                        <div class="pl-3 text-chi-400">→ now unobstructed, picks cylinder</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Failure Recovery -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">06 / Robustness</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-10 leading-tight">
+            Failure Recovery
+        </h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="panel rounded-sm p-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-8 h-8 rounded-sm bg-chi-500/15 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-chi-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <span class="tech-label">Pre-Check</span>
+                </div>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    Before touching anything, the sequencer solves IK for all 6 waypoints. If any is unreachable, fail immediately with a clear message. No object gets disturbed.
+                </p>
+            </div>
+            <div class="panel rounded-sm p-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-8 h-8 rounded-sm bg-chi-500/15 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-chi-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    </div>
+                    <span class="tech-label">Grasp Verify</span>
+                </div>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    After closing, a small test lift checks if the object moved with the gripper. A second check after full lift catches objects that slip during ascent.
+                </p>
+            </div>
+            <div class="panel rounded-sm p-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-8 h-8 rounded-sm bg-chi-500/15 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-chi-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </div>
+                    <span class="tech-label">Auto Retry</span>
+                </div>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    On grip failure: wait for physics to settle, re-scan the scene to find where the object ended up, and retry from the new position. Up to 3 attempts.
+                </p>
+            </div>
+            <div class="panel rounded-sm p-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-8 h-8 rounded-sm bg-chi-500/15 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-chi-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                    </div>
+                    <span class="tech-label">Safe Recovery</span>
+                </div>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    If anything fails mid-sequence while holding an object: open gripper, retreat upward (never down), return to ready via safe path.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">07 / System Architecture</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-8 leading-tight">
+            Architecture
+        </h2>
+
+        <div class="panel-raised rounded-sm p-6 md:p-10">
+            <div class="arch-diagram">
+                <!-- CHIRON Server frame -->
+                <div class="arch-frame">
+                    <div class="arch-header">
+                        <div class="arch-header-title">CHIRON Server</div>
+                        <div class="arch-header-sub">FastAPI · Port 8200</div>
+                    </div>
+
+                    <!-- Three parallel modules -->
+                    <div class="arch-parallel-3">
+                        <div class="arch-node">
+                            <div class="arch-node-name">Gripper Model</div>
+                            <div class="arch-node-meta">(measured)</div>
+                        </div>
+                        <div class="arch-node">
+                            <div class="arch-node-name">Grasp Computer</div>
+                            <div class="arch-node-meta">(profiling)</div>
+                        </div>
+                        <div class="arch-node">
+                            <div class="arch-node-name">Scene Awareness</div>
+                            <div class="arch-node-meta">(spatial)</div>
+                        </div>
+                    </div>
+
+                    <!-- 3-way merge -->
+                    <div class="arch-merge-3">
+                        <div class="arch-merge-3-b arch-merge-3-l"></div>
+                        <div class="arch-merge-3-b arch-merge-3-c"></div>
+                        <div class="arch-merge-3-b arch-merge-3-r"></div>
+                        <div class="arch-merge-3-bar"></div>
+                        <div class="arch-merge-3-tail"></div>
+                        <div class="arch-merge-3-arrow"></div>
+                    </div>
+
+                    <!-- Sequencer (highlighted as primary) -->
+                    <div class="arch-node arch-node-primary">
+                        <div class="arch-node-name">Pick-and-Place Sequencer</div>
+                        <div class="arch-node-meta">Pre-check · 9-phase · Verify · Retry · Safe</div>
+                    </div>
+
+                    <div class="arch-flow"></div>
+
+                    <div class="arch-node">
+                        <div class="arch-node-name">Damped Least-Squares IK</div>
+                        <div class="arch-node-meta">1000 iter · 5mm tolerance</div>
+                    </div>
+
+                    <div class="arch-flow"></div>
+
+                    <div class="arch-node">
+                        <div class="arch-node-name">RobotBackend (ABC)</div>
+                        <div class="arch-node-meta">MuJoCoBackend | ServoBackend (planned)</div>
+                    </div>
+
+                    <div class="arch-flow"></div>
+
+                    <div class="arch-node">
+                        <div class="arch-node-name">Trajectory Recorder</div>
+                        <div class="arch-node-meta">→ DAEDALUS physics discovery</div>
+                    </div>
+                </div>
+
+                <!-- Bridge connector -->
+                <div class="arch-bridge">
+                    <div class="arch-bridge-line"></div>
+                    <div class="arch-bridge-label">WebSocket / REST</div>
+                    <div class="arch-bridge-line-arrow"></div>
+                </div>
+
+                <!-- External Dashboard frame -->
+                <div class="arch-frame">
+                    <div class="arch-node">
+                        <div class="arch-node-name">Live Dashboard + 3D Viewer</div>
+                        <div class="arch-node-meta">Browser · localhost:8200 + MuJoCo</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Part of ORION -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">08 / Ecosystem Context</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+        </div>
+        <div class="panel-raised rounded-sm p-8 md:p-10 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-80 h-80 bg-chi-500/8 rounded-full blur-[80px] -translate-y-1/3 translate-x-1/3"></div>
+            <div class="relative">
+                <h2 class="font-display text-3xl font-bold text-white mb-3">Part of ORION</h2>
+                <p class="text-zinc-400 mb-8 max-w-3xl leading-relaxed">
+                    CHIRON is one piece of a larger modular robotics ecosystem. The target hardware is an SO-ARM 101, a 6-DOF arm where BROTEUS provides perception, CHIRON drives the joints, and DAEDALUS closes the sim-to-real gap.
+                </p>
+
+                <div class="grid md:grid-cols-5 gap-3 mb-6">
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2">ATHENA</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">Navigation<br>Pathfinding<br>Terrain</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2" style="color:#a78bfa">BROTEUS</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">Perception<br>Grasp intel<br>Gestures</div>
+                    </div>
+                    <div class="p-4 text-center rounded-sm border-2 border-chi-500 bg-chi-500/10">
+                        <div class="tech-label mb-2 text-chi-300">CHIRON</div>
+                        <div class="text-[11px] text-zinc-300 leading-relaxed">Motor cortex<br>IK solver<br>Sequencer</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2">DAEDALUS</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">Physics<br>discovery<br>SINDy</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2">RL PIPELINE</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">PPO / SAC<br>ONNX<br>50-200 Hz</div>
+                    </div>
+                </div>
+
+                <p class="text-chi-300 font-mono text-sm italic text-center pt-4 border-t border-chi-border/50">
+                    BROTEUS sees. ORION decides. CHIRON moves. DAEDALUS calibrates.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">09 / Technical Stack</span>
+            <span class="h-px flex-grow bg-chi-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-8 leading-tight">Tech Stack</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Simulation</span>
+                <span class="text-white font-mono text-sm">MuJoCo 3.x <span class="text-chi-400">(~500 Hz)</span></span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Robot Model</span>
+                <span class="text-white font-mono text-sm">Franka Emika Panda</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">IK Solver</span>
+                <span class="text-white font-mono text-sm">Damped Least-Squares Jacobian</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Trajectories</span>
+                <span class="text-white font-mono text-sm">Quintic smoothstep</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Grasp Planning</span>
+                <span class="text-white font-mono text-sm">Cross-section profiling</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Scene Reasoning</span>
+                <span class="text-white font-mono text-sm">Corridor clearance</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Server</span>
+                <span class="text-white font-mono text-sm">FastAPI + WebSocket</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Frontend</span>
+                <span class="text-white font-mono text-sm">Vanilla JS/CSS</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-chi-border/50 py-10 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-6">
+                <div>
+                    <div class="font-display text-lg font-bold text-white mb-1">CHIRON</div>
+                    <div class="text-[11px] font-mono text-zinc-500">Built by <span class="text-zinc-300">David Young</span> &amp; <span class="text-zinc-300">Swan Yi Htet</span></div>
+                </div>
+                <div class="flex flex-wrap gap-4 text-xs font-mono">
+                    <a href="index.html" class="text-zinc-500 hover:text-chi-400 transition-colors">← portfolio</a>
+                    <a href="project-broteus.html" class="text-zinc-500 hover:text-violet-400 transition-colors">BROTEUS →</a>
+                    <a href="project-athena.html" class="text-zinc-500 hover:text-amber-400 transition-colors">ATHENA →</a>
+                    <a href="https://github.com/shtet100/CHIRON" target="_blank" class="text-zinc-500 hover:text-white transition-colors">repo ↗</a>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-chi-border/30 flex flex-col sm:flex-row justify-between items-center gap-3 text-[10px] font-mono text-zinc-600">
+                <span>© 2026 David Young. MIT License.</span>
+                <span>SYSTEM_ID: CHI_01 · BUILD_DATE: 2026</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

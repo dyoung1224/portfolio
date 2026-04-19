@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BROTEUS · Real-Time Perception System | David Young</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Sora', 'sans-serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        bro: {
+                            300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9',
+                            bg: '#0a0514', panel: '#140a22', border: '#2a1a4a', accent: '#e879f9'
+                        },
+                    },
+                    animation: {
+                        'scan-line': 'scanLine 3s linear infinite',
+                        'pulse-slow': 'pulseSoft 4s ease-in-out infinite',
+                        'blink': 'blink 1.5s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        scanLine: {
+                            '0%': { transform: 'translateY(0%)' },
+                            '100%': { transform: 'translateY(100%)' }
+                        },
+                        pulseSoft: { '0%,100%': { opacity: '0.3' }, '50%': { opacity: '0.7' } },
+                        blink: { '0%,100%': { opacity: '1' }, '50%': { opacity: '0.3' } },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #0a0514; color: #d4d4d8; overflow-x: hidden; }
+        .scan-bg {
+            background-image: radial-gradient(circle, rgba(167,139,250,0.09) 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+        .panel { background: rgba(20,10,34,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(139,92,246,0.15); }
+        .panel-raised { background: linear-gradient(145deg, rgba(42,26,74,0.4), rgba(20,10,34,0.85)); border: 1px solid rgba(139,92,246,0.22); }
+        .tech-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #a78bfa; }
+        .hud-corner { position: absolute; width: 14px; height: 14px; border-color: #a78bfa; }
+        .hud-corner-tl { top: 4px; left: 4px; border-top: 1.5px solid; border-left: 1.5px solid; }
+        .hud-corner-tr { top: 4px; right: 4px; border-top: 1.5px solid; border-right: 1.5px solid; }
+        .hud-corner-bl { bottom: 4px; left: 4px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+        .hud-corner-br { bottom: 4px; right: 4px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0514; }
+        ::-webkit-scrollbar-thumb { background: #2a1a4a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+        .video-frame {
+            position: relative;
+            border: 1px solid rgba(139,92,246,0.3);
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 20px 60px -10px rgba(139,92,246,0.2), 0 0 90px -20px rgba(167,139,250,0.25);
+        }
+        .video-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, transparent 95%, rgba(139,92,246,0.15) 100%);
+            animation: scanLine 4s ease-in-out infinite alternate;
+        }
+        @keyframes scanLine {
+            0% { background-position: 0 -100%; }
+            100% { background-position: 0 100%; }
+        }
+        .measure-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #a78bfa; background: rgba(10,5,20,0.9); padding: 2px 6px; border: 1px solid rgba(139,92,246,0.3); border-radius: 3px; letter-spacing: 0.05em; }
+        .ascii-diagram { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; color: rgba(167,139,250,0.85); white-space: pre; }
+        pre { font-family: 'JetBrains Mono', monospace; }
+        .stat-num { font-feature-settings: 'tnum'; }
+        .feature-seg {
+            position: relative;
+            background: linear-gradient(145deg, rgba(139,92,246,0.15), rgba(139,92,246,0.04));
+            border: 1px solid rgba(139,92,246,0.25);
+            transition: all 0.3s;
+        }
+        .feature-seg:hover {
+            background: linear-gradient(145deg, rgba(139,92,246,0.3), rgba(167,139,250,0.08));
+            border-color: rgba(167,139,250,0.55);
+            transform: translateY(-2px);
+        }
+
+        /* Architecture diagram */
+        .arch-diagram { max-width: 780px; margin: 0 auto; font-family: 'JetBrains Mono', monospace; }
+        .arch-frame { border: 1.5px solid rgba(139,92,246,0.35); background: rgba(20,10,34,0.45); border-radius: 4px; padding: 22px; position: relative; }
+        .arch-header { text-align: center; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px dashed rgba(139,92,246,0.22); }
+        .arch-header-title { color: white; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; }
+        .arch-header-sub { color: rgba(167,139,250,0.95); font-size: 11px; margin-top: 4px; letter-spacing: 0.05em; }
+        .arch-node { display: flex; flex-direction: column; justify-content: center; border: 1px solid rgba(139,92,246,0.3); background: linear-gradient(145deg, rgba(139,92,246,0.12), rgba(139,92,246,0.03)); border-radius: 3px; padding: 11px 14px; text-align: center; transition: all 0.25s; }
+        .arch-node:hover { border-color: rgba(167,139,250,0.6); transform: translateY(-1px); }
+        .arch-node-name { color: white; font-size: 12px; font-weight: 500; }
+        .arch-node-meta { color: rgba(196,181,253,0.78); font-size: 10px; margin-top: 3px; letter-spacing: 0.02em; }
+        .arch-node-primary { border-color: rgba(139,92,246,0.55); background: linear-gradient(145deg, rgba(139,92,246,0.2), rgba(139,92,246,0.06)); box-shadow: 0 0 20px -8px rgba(139,92,246,0.4); }
+        .arch-subnode { border: 1px solid rgba(167,139,250,0.35); background: rgba(139,92,246,0.12); border-radius: 2px; padding: 6px 10px; margin-top: 10px; text-align: center; }
+        .arch-subnode-name { color: rgba(196,181,253,1); font-size: 10px; font-weight: 500; }
+        .arch-subnode-meta { color: rgba(167,139,250,0.8); font-size: 9px; margin-top: 2px; letter-spacing: 0.02em; }
+        .arch-parallel-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .arch-flow { height: 22px; position: relative; }
+        .arch-flow::before { content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 15px; background: rgba(139,92,246,0.5); transform: translateX(-0.5px); }
+        .arch-flow::after { content: ''; position: absolute; left: 50%; top: 12px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid rgba(167,139,250,0.7); transform: translateX(-4px); }
+        .arch-merge-3 { height: 32px; position: relative; }
+        .arch-merge-3-b { position: absolute; top: 0; width: 1px; height: 14px; background: rgba(139,92,246,0.5); }
+        .arch-merge-3-l { left: 16.67%; }
+        .arch-merge-3-c { left: 50%; transform: translateX(-0.5px); }
+        .arch-merge-3-r { right: 16.67%; }
+        .arch-merge-3-bar { position: absolute; top: 14px; left: 16.67%; right: 16.67%; height: 1px; background: rgba(139,92,246,0.5); }
+        .arch-merge-3-tail { position: absolute; top: 14px; left: 50%; width: 1px; height: 12px; background: rgba(139,92,246,0.5); transform: translateX(-0.5px); }
+        .arch-merge-3-arrow { position: absolute; top: 26px; left: 50%; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid rgba(167,139,250,0.7); transform: translateX(-4px); }
+        .arch-bridge { display: flex; flex-direction: column; align-items: center; padding: 2px 0; }
+        .arch-bridge-line { width: 1px; height: 14px; background: rgba(139,92,246,0.5); }
+        .arch-bridge-label { font-size: 10px; color: rgba(167,139,250,1); letter-spacing: 0.14em; text-transform: uppercase; padding: 5px 14px; background: rgba(139,92,246,0.05); border: 1px solid rgba(139,92,246,0.3); border-radius: 3px; margin: 4px 0; }
+        .arch-bridge-line-arrow { width: 1px; height: 16px; background: rgba(139,92,246,0.5); position: relative; }
+        .arch-bridge-line-arrow::after { content: ''; position: absolute; bottom: -6px; left: 50%; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid rgba(167,139,250,0.8); transform: translateX(-4px); }
+        @media (max-width: 640px) {
+            .arch-parallel-3 { grid-template-columns: 1fr; gap: 8px; }
+            .arch-merge-3-l, .arch-merge-3-r, .arch-merge-3-bar { display: none; }
+        }
+    </style>
+</head>
+<body class="selection:bg-bro-500/30 selection:text-white">
+
+    <!-- Background atmosphere -->
+    <div class="fixed inset-0 -z-50">
+        <div class="absolute inset-0 bg-[#0a0514]"></div>
+        <div class="absolute inset-0 scan-bg opacity-60"></div>
+        <div class="absolute top-0 right-0 w-[650px] h-[650px] bg-bro-500/12 rounded-full blur-[140px]"></div>
+        <div class="absolute bottom-0 left-[10%] w-[500px] h-[500px] bg-fuchsia-500/8 rounded-full blur-[130px]"></div>
+        <div class="absolute top-[40%] left-[40%] w-[400px] h-[400px] bg-bro-400/6 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 bg-bro-bg/80 backdrop-blur-md border-b border-bro-border/40">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-bro-400 transition-colors group">
+                <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>return to portfolio</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-bro-400">
+                    <span class="w-1.5 h-1.5 bg-bro-500 rounded-full animate-blink"></span>
+                    PERCEPTION_LIVE
+                </span>
+                <span class="font-mono text-[10px] text-zinc-500 border border-bro-border px-2.5 py-1 rounded-sm tracking-widest">SYSTEM_ID: PER_01</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="pt-32 pb-16 px-6 max-w-7xl mx-auto relative">
+        <div class="grid lg:grid-cols-12 gap-10 items-start">
+
+            <div class="lg:col-span-7 relative">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="tech-label">ORION / PERCEPTION_LAYER</span>
+                    <span class="h-px flex-grow bg-gradient-to-r from-bro-500/40 to-transparent"></span>
+                </div>
+
+                <div class="relative mb-8">
+                    <h1 class="font-display text-6xl md:text-8xl font-extrabold text-white tracking-tight leading-[0.9] mb-4">
+                        BRO<span class="text-bro-400">TE</span>US
+                    </h1>
+                    <p class="font-mono text-sm text-bro-300/80 tracking-wider">
+                        Biometric Recognition &amp; Object-Tracking Engagement with Universal Sensing
+                    </p>
+                    <div class="absolute -top-2 -left-2 w-3 h-3 border-t border-l border-bro-500/60"></div>
+                    <div class="absolute -bottom-2 -right-2 w-3 h-3 border-b border-r border-bro-500/60"></div>
+                </div>
+
+                <p class="text-lg text-zinc-300 leading-relaxed mb-4 font-light">
+                    BROTEUS is a <span class="text-bro-300">real-time vision system</span> that detects objects, tracks hands, recognizes gestures, and understands hand animations, all running simultaneously in a single pipeline.
+                </p>
+                <p class="text-zinc-400 leading-relaxed mb-8">
+                    The entire system runs on CPU at ~21 FPS. No GPU required.
+                </p>
+
+                <div class="flex flex-wrap gap-3 mb-10">
+                    <a href="https://github.com/shtet100/BROTEUS" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 bg-bro-500 hover:bg-bro-400 text-white font-bold text-sm rounded-md transition-all shadow-[0_0_24px_rgba(139,92,246,0.4)]">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                        Source on GitHub
+                    </a>
+                    <a href="#detect" class="inline-flex items-center gap-2 px-5 py-3 bg-transparent border border-bro-500/40 hover:border-bro-500/80 text-bro-300 text-sm rounded-md transition-all">
+                        View Live Detection
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="relative p-4 bg-bro-bg border border-bro-border/60 rounded-sm">
+                        <div class="text-2xl font-display font-bold text-white stat-num">21<span class="text-sm text-bro-400 ml-1">FPS</span></div>
+                        <div class="tech-label mt-1">CPU Throughput</div>
+                    </div>
+                    <div class="relative p-4 bg-bro-bg border border-bro-border/60 rounded-sm">
+                        <div class="text-2xl font-display font-bold text-white stat-num">87<span class="text-sm text-bro-400 ml-1">%</span></div>
+                        <div class="tech-label mt-1">Confidence</div>
+                    </div>
+                    <div class="relative p-4 bg-bro-bg border border-bro-border/60 rounded-sm">
+                        <div class="text-2xl font-display font-bold text-white stat-num">42</div>
+                        <div class="tech-label mt-1">Hand Keypoints</div>
+                    </div>
+                    <div class="relative p-4 bg-bro-bg border border-bro-border/60 rounded-sm">
+                        <div class="text-2xl font-display font-bold text-white stat-num">35<span class="text-sm text-bro-400 ml-1">-d</span></div>
+                        <div class="tech-label mt-1">Feature Vector</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div class="panel-raised rounded-sm p-6 sticky top-24">
+                    <div class="flex items-start justify-between mb-6 pb-4 border-b border-bro-border/40">
+                        <div>
+                            <div class="tech-label mb-1">Project Classification</div>
+                            <div class="text-white font-display font-semibold">Perception Pipeline</div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-mono text-bro-400">
+                            <span class="w-1.5 h-1.5 bg-bro-500 rounded-full animate-blink"></span>
+                            IN_DEVELOPMENT
+                        </span>
+                    </div>
+
+                    <div class="space-y-4 text-sm">
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Role</span>
+                            <span class="text-zinc-300 font-mono text-xs">Perception Layer</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Port</span>
+                            <span class="text-zinc-300 font-mono text-xs">localhost:8100</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Ecosystem</span>
+                            <span class="text-zinc-300 font-mono text-xs">ORION</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Detector</span>
+                            <span class="text-zinc-300 font-mono text-xs">YOLO-World</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Depth</span>
+                            <span class="text-zinc-300 font-mono text-xs">MiDaS (mono)</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Hands</span>
+                            <span class="text-zinc-300 font-mono text-xs">MediaPipe</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Language</span>
+                            <span class="text-zinc-300 font-mono text-xs">Python 3.11</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Timeline</span>
+                            <span class="text-zinc-300 font-mono text-xs">Jan 2026 - Present</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-bro-border/40">
+                        <div class="tech-label mb-2">Built By</div>
+                        <div class="flex flex-col gap-1">
+                            <div class="text-zinc-200 text-sm font-medium">David Young</div>
+                            <div class="text-zinc-500 text-[11px] font-mono">+ Swan Yi Htet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pipeline Overview -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">01 / Pipeline Overview</span>
+            <span class="h-px flex-grow bg-bro-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-7">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">What It Does</h2>
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    A camera feed is processed through <span class="text-bro-300">four parallel subsystems</span>: YOLO-World finds objects the operator has specified, MediaPipe tracks both hands with full 3D skeleton data, a learning-first classifier identifies static hand gestures, and a DTW-based recognizer detects temporal hand animations.
+                </p>
+                <p class="text-zinc-400 leading-relaxed">
+                    Clicking a detected object triggers a grasp affordance heatmap showing optimal contact surfaces. Every subsystem runs simultaneously in real-time on CPU.
+                </p>
+            </div>
+            <div class="md:col-span-5">
+                <div class="panel rounded-sm p-5">
+                    <div class="flex items-center gap-2 mb-4 pb-3 border-b border-bro-border/40">
+                        <span class="w-2 h-2 rounded-full bg-bro-500"></span>
+                        <span class="tech-label">Parallel Subsystems</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between py-1.5 border-b border-bro-border/20">
+                            <span class="text-zinc-300 font-mono text-xs">YOLO-World</span>
+                            <span class="text-bro-400 font-mono text-[10px]">open-vocab detection</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1.5 border-b border-bro-border/20">
+                            <span class="text-zinc-300 font-mono text-xs">MediaPipe</span>
+                            <span class="text-bro-400 font-mono text-[10px]">dual-hand 3D</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1.5 border-b border-bro-border/20">
+                            <span class="text-zinc-300 font-mono text-xs">Gesture (35-d)</span>
+                            <span class="text-bro-400 font-mono text-[10px]">learning-first</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1.5">
+                            <span class="text-zinc-300 font-mono text-xs">Animation (DTW)</span>
+                            <span class="text-bro-400 font-mono text-[10px]">temporal match</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Object Detection -->
+    <section id="detect" class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">02 / Open-Vocabulary Detection</span>
+            <span class="h-px flex-grow bg-bro-border"></span>
+            <span class="measure-tag">obj_detect.mp4</span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">Object Detection</h2>
+
+        <div class="grid lg:grid-cols-5 gap-8 items-start">
+            <div class="lg:col-span-3">
+                <div class="video-frame rounded-sm overflow-hidden bg-black">
+                    <video autoplay muted loop playsinline class="w-full h-auto block">
+                        <source src="./videos/broteus_obj_detect.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <p class="mt-3 text-xs text-zinc-500 italic leading-relaxed">
+                    Real-time object detection with user-driven search list. Classes are added and removed on the fly.
+                </p>
+            </div>
+
+            <div class="lg:col-span-2">
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    BROTEUS uses <span class="text-bro-300 font-medium">YOLO-World</span>, an open-vocabulary detection model. Traditional YOLO is locked to 80 COCO classes. YOLO-World accepts arbitrary text queries at runtime.
+                </p>
+                <p class="text-zinc-400 leading-relaxed mb-4 text-sm">
+                    The system starts with zero classes. The operator adds object names through the UI, and BROTEUS begins searching for them. Removing a class is a single click. The search list persists to disk across restarts.
+                </p>
+                <p class="text-zinc-400 leading-relaxed text-sm">
+                    This matters because most detection systems have a hardcoded vocabulary baked into training. BROTEUS has none. <span class="text-bro-300">The operator decides what exists in the scene.</span>
+                </p>
+
+                <div class="mt-6 space-y-2">
+                    <div class="flex items-center justify-between p-3 bg-bro-panel border border-bro-border/40 rounded-sm">
+                        <span class="tech-label">Confidence</span>
+                        <span class="font-mono text-xs text-white">79-87%</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-bro-panel border border-bro-border/40 rounded-sm">
+                        <span class="tech-label">Throughput</span>
+                        <span class="font-mono text-xs text-white">21 FPS (CPU)</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-bro-panel border border-bro-border/40 rounded-sm">
+                        <span class="tech-label">Tracking</span>
+                        <span class="font-mono text-xs text-white">IoU · Persistent IDs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 panel rounded-sm p-5 max-w-4xl">
+            <div class="tech-label mb-2">Future Hardware</div>
+            <p class="text-zinc-400 text-sm leading-relaxed">
+                The detection backbone is designed as a swappable module, structured for future drop-in of NVIDIA Isaac ROS (RT-DETR, FoundationPose) when GPU hardware becomes available.
+            </p>
+        </div>
+    </section>
+
+    <!-- Gesture Recognition -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">03 / Static Gesture Recognition</span>
+            <span class="h-px flex-grow bg-bro-border"></span>
+            <span class="measure-tag">gesture.mp4</span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">Gesture Recognition</h2>
+
+        <div class="grid lg:grid-cols-5 gap-8 items-start mb-10">
+            <div class="lg:col-span-3">
+                <div class="video-frame rounded-sm overflow-hidden bg-black">
+                    <video autoplay muted loop playsinline class="w-full h-auto block">
+                        <source src="./videos/broteus_gesture.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <p class="mt-3 text-xs text-zinc-500 italic leading-relaxed">
+                    Dual-hand gesture recognition with independent left/right tracking. Each hand displays its gesture, action, confidence, and finger states in real-time.
+                </p>
+            </div>
+
+            <div class="lg:col-span-2">
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    BROTEUS tracks up to two hands simultaneously using MediaPipe's HandLandmarker, giving <span class="text-bro-300">21 3D keypoints per hand</span>.
+                </p>
+                <p class="text-zinc-400 leading-relaxed text-sm mb-4">
+                    Left and right hands are identified and tracked independently with separate classifiers, separate memory, and separate state. Each hand pose is compressed into a 35-dimensional feature vector.
+                </p>
+                <div class="inline-flex items-center gap-2 px-3 py-2 bg-bro-500/10 border border-bro-500/25 rounded-sm">
+                    <svg class="w-4 h-4 text-bro-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    <span class="tech-label">Rotation-invariant encoding</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 35-D Feature Vector Breakdown -->
+        <div class="panel-raised rounded-sm p-8">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <div class="tech-label mb-1">Feature Vector Breakdown</div>
+                    <h3 class="text-xl font-display font-bold text-white">The 35-Dimensional Encoding</h3>
+                </div>
+                <div class="text-right">
+                    <div class="font-mono text-3xl text-bro-400 font-bold stat-num">35-d</div>
+                    <div class="text-[10px] text-zinc-500 font-mono">per hand pose</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 mb-4">
+                <div class="feature-seg rounded-sm p-3 text-center">
+                    <div class="text-2xl font-display font-bold text-white mb-1">5</div>
+                    <div class="text-[10px] font-mono text-bro-300 leading-tight">finger<br>curl angles</div>
+                </div>
+                <div class="feature-seg rounded-sm p-3 text-center">
+                    <div class="text-2xl font-display font-bold text-white mb-1">5</div>
+                    <div class="text-[10px] font-mono text-bro-300 leading-tight">tip-to-palm<br>distances</div>
+                </div>
+                <div class="feature-seg rounded-sm p-3 text-center">
+                    <div class="text-2xl font-display font-bold text-white mb-1">10</div>
+                    <div class="text-[10px] font-mono text-bro-300 leading-tight">inter-tip<br>distances</div>
+                </div>
+                <div class="feature-seg rounded-sm p-3 text-center">
+                    <div class="text-2xl font-display font-bold text-white mb-1">5</div>
+                    <div class="text-[10px] font-mono text-bro-300 leading-tight">z-depth<br>ratios</div>
+                </div>
+                <div class="feature-seg rounded-sm p-3 text-center">
+                    <div class="text-2xl font-display font-bold text-white mb-1">4</div>
+                    <div class="text-[10px] font-mono text-bro-300 leading-tight">thumb<br>proximity</div>
+                </div>
+                <div class="feature-seg rounded-sm p-3 text-center">
+                    <div class="text-2xl font-display font-bold text-white mb-1">3</div>
+                    <div class="text-[10px] font-mono text-bro-300 leading-tight">palm<br>normal</div>
+                </div>
+                <div class="feature-seg rounded-sm p-3 text-center">
+                    <div class="text-2xl font-display font-bold text-white mb-1">3</div>
+                    <div class="text-[10px] font-mono text-bro-300 leading-tight">palm<br>direction</div>
+                </div>
+            </div>
+
+            <p class="text-zinc-400 text-sm leading-relaxed mt-5 max-w-3xl">
+                The <span class="text-bro-300">palm orientation features</span> are what separate this from typical "is the finger up or down" approaches. When a hand rotates, the curl angles barely change, but the palm normal flips completely. That signal is encoded.
+            </p>
+        </div>
+
+        <!-- Teaching -->
+        <div class="mt-8 grid md:grid-cols-2 gap-6">
+            <div class="panel-raised rounded-sm p-6">
+                <div class="tech-label mb-3">Teaching a Gesture</div>
+                <ol class="space-y-3 text-sm text-zinc-300">
+                    <li class="flex gap-3">
+                        <span class="font-mono text-bro-400 flex-shrink-0">01</span>
+                        <span>Hold a hand pose in front of the camera</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="font-mono text-bro-400 flex-shrink-0">02</span>
+                        <span>Press <span class="font-mono text-bro-300">Record</span> to start capturing feature samples</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="font-mono text-bro-400 flex-shrink-0">03</span>
+                        <span>Slowly rotate the hand while holding the pose, capturing across multiple orientations</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="font-mono text-bro-400 flex-shrink-0">04</span>
+                        <span>The UI displays live <span class="text-bro-300">rotation coverage percentage</span></span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="font-mono text-bro-400 flex-shrink-0">05</span>
+                        <span>Press Stop, name the gesture, assign an ORION action</span>
+                    </li>
+                </ol>
+            </div>
+            <div class="panel rounded-sm p-6">
+                <div class="tech-label mb-3">Classification Strategy</div>
+                <p class="text-zinc-300 text-sm leading-relaxed mb-4">
+                    Classification checks <span class="text-bro-300">learned gestures first</span> (cosine similarity against multi-sample clusters), then falls back to geometric rules for common poses like open palm, fist, or point.
+                </p>
+                <p class="text-zinc-400 text-sm leading-relaxed">
+                    Left and right hands maintain completely separate memory files. No cross-contamination.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Animation Recognition -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">04 / Temporal Motion Recognition</span>
+            <span class="h-px flex-grow bg-bro-border"></span>
+            <span class="measure-tag">animation.mp4</span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">Animation Recognition</h2>
+
+        <div class="grid lg:grid-cols-5 gap-8 items-start">
+            <div class="lg:col-span-3">
+                <div class="video-frame rounded-sm overflow-hidden bg-black">
+                    <video autoplay muted loop playsinline class="w-full h-auto block">
+                        <source src="./videos/broteus_animation.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <p class="mt-3 text-xs text-zinc-500 italic leading-relaxed">
+                    Recognizing a learned hand animation in real-time. The purple banner indicates a temporal gesture match.
+                </p>
+            </div>
+
+            <div class="lg:col-span-2">
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    Static gestures capture frozen poses. Animations capture <span class="text-bro-300">movements</span>: a beckoning curl, a wave, a circular spin motion. This is a fundamentally different recognition problem.
+                </p>
+                <p class="text-zinc-400 leading-relaxed text-sm mb-4">
+                    BROTEUS solves it with <span class="text-white">Dynamic Time Warping (DTW)</span>. Each frame, a 12-dimensional temporal feature vector is extracted (finger curls + palm normal + position + velocity) and pushed into a sliding window covering the last ~3 seconds.
+                </p>
+                <p class="text-zinc-400 leading-relaxed text-sm">
+                    Every few frames, DTW compares that window against all stored animation recordings.
+                </p>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mt-8">
+            <div class="panel-raised rounded-sm p-6">
+                <div class="tech-label mb-3">Why DTW</div>
+                <p class="text-zinc-300 text-sm leading-relaxed mb-3">
+                    DTW handles <span class="text-bro-300">speed variation naturally</span>. A fast wave and a slow wave produce different frame counts but share the same underlying motion shape.
+                </p>
+                <p class="text-zinc-400 text-sm leading-relaxed">
+                    DTW warps one sequence onto the other and measures alignment cost. A Sakoe-Chiba band constraint keeps the warping physically reasonable.
+                </p>
+            </div>
+            <div class="panel rounded-sm p-6">
+                <div class="tech-label mb-3">Teaching an Animation</div>
+                <ol class="space-y-2 text-sm text-zinc-300">
+                    <li><span class="font-mono text-bro-400">01.</span> Press Record</li>
+                    <li><span class="font-mono text-bro-400">02.</span> Perform the motion for 2-3 seconds</li>
+                    <li><span class="font-mono text-bro-400">03.</span> Press Stop, name it</li>
+                </ol>
+                <p class="text-zinc-500 text-xs leading-relaxed mt-4 italic">
+                    Recording the same motion 2-3 times at different speeds improves matching robustness.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Grasp Intelligence -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">05 / Grasp Affordance</span>
+            <span class="h-px flex-grow bg-bro-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-7">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+                    Grasp<br><span class="text-bro-400">Intelligence</span>
+                </h2>
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    Clicking a detected object activates <span class="text-bro-300">focus mode</span>, which computes a grasp affordance heatmap. Every surface point is scored on four criteria.
+                </p>
+                <p class="text-zinc-400 leading-relaxed mb-4 text-sm">
+                    Scores render as a continuous green-to-red heatmap overlay. Green indicates an ideal contact surface. Red indicates a poor one.
+                </p>
+                <p class="text-zinc-400 leading-relaxed text-sm">
+                    Depth data comes from <span class="text-bro-300">MiDaS</span> monocular estimation. One RGB camera, no depth sensor needed. Sobel-based surface normals are computed from the depth map for the normal alignment criterion.
+                </p>
+            </div>
+            <div class="md:col-span-5">
+                <div class="space-y-3">
+                    <div class="panel-raised rounded-sm p-4 flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-sm bg-bro-500/15 border border-bro-500/30 flex items-center justify-center text-bro-400 font-mono font-bold">01</div>
+                        <div>
+                            <div class="text-white text-sm font-medium">Normal Alignment</div>
+                            <div class="text-zinc-500 text-[11px] font-mono">Can a gripper approach from this angle?</div>
+                        </div>
+                    </div>
+                    <div class="panel-raised rounded-sm p-4 flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-sm bg-bro-500/15 border border-bro-500/30 flex items-center justify-center text-bro-400 font-mono font-bold">02</div>
+                        <div>
+                            <div class="text-white text-sm font-medium">Depth Consistency</div>
+                            <div class="text-zinc-500 text-[11px] font-mono">Is this a flat, stable region?</div>
+                        </div>
+                    </div>
+                    <div class="panel-raised rounded-sm p-4 flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-sm bg-bro-500/15 border border-bro-500/30 flex items-center justify-center text-bro-400 font-mono font-bold">03</div>
+                        <div>
+                            <div class="text-white text-sm font-medium">Edge Proximity</div>
+                            <div class="text-zinc-500 text-[11px] font-mono">Distance from object boundary</div>
+                        </div>
+                    </div>
+                    <div class="panel-raised rounded-sm p-4 flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-sm bg-bro-500/15 border border-bro-500/30 flex items-center justify-center text-bro-400 font-mono font-bold">04</div>
+                        <div>
+                            <div class="text-white text-sm font-medium">Centroid Balance</div>
+                            <div class="text-zinc-500 text-[11px] font-mono">Is the grasp centered for stability?</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">06 / System Architecture</span>
+            <span class="h-px flex-grow bg-bro-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-8 leading-tight">Architecture</h2>
+
+        <div class="panel-raised rounded-sm p-6 md:p-10">
+            <div class="arch-diagram">
+                <!-- BROTEUS Server frame -->
+                <div class="arch-frame">
+                    <div class="arch-header">
+                        <div class="arch-header-title">BROTEUS Server</div>
+                        <div class="arch-header-sub">FastAPI · Port 8100</div>
+                    </div>
+
+                    <!-- Three perception modules; MediaPipe nests Gesture/Animation -->
+                    <div class="arch-parallel-3">
+                        <div class="arch-node">
+                            <div class="arch-node-name">YOLO-World</div>
+                            <div class="arch-node-meta">Detection</div>
+                        </div>
+                        <div class="arch-node">
+                            <div class="arch-node-name">MediaPipe</div>
+                            <div class="arch-node-meta">Dual Hands</div>
+                            <div class="arch-subnode">
+                                <div class="arch-subnode-name">Gesture 35D</div>
+                                <div class="arch-subnode-meta">Anim 12D + DTW</div>
+                            </div>
+                        </div>
+                        <div class="arch-node">
+                            <div class="arch-node-name">MiDaS</div>
+                            <div class="arch-node-meta">Depth</div>
+                        </div>
+                    </div>
+
+                    <!-- 3-way merge -->
+                    <div class="arch-merge-3">
+                        <div class="arch-merge-3-b arch-merge-3-l"></div>
+                        <div class="arch-merge-3-b arch-merge-3-c"></div>
+                        <div class="arch-merge-3-b arch-merge-3-r"></div>
+                        <div class="arch-merge-3-bar"></div>
+                        <div class="arch-merge-3-tail"></div>
+                        <div class="arch-merge-3-arrow"></div>
+                    </div>
+
+                    <div class="arch-node arch-node-primary">
+                        <div class="arch-node-name">IoU Object Tracker</div>
+                        <div class="arch-node-meta">Persistent IDs · Class-vote stability</div>
+                    </div>
+
+                    <div class="arch-flow"></div>
+
+                    <div class="arch-node">
+                        <div class="arch-node-name">Grasp Affordance Scorer</div>
+                    </div>
+
+                    <div class="arch-flow"></div>
+
+                    <div class="arch-node">
+                        <div class="arch-node-name">WebSocket Frame Streaming</div>
+                    </div>
+                </div>
+
+                <!-- Bridge connector -->
+                <div class="arch-bridge">
+                    <div class="arch-bridge-line"></div>
+                    <div class="arch-bridge-label">WebSocket / JSON</div>
+                    <div class="arch-bridge-line-arrow"></div>
+                </div>
+
+                <!-- External Dashboard frame -->
+                <div class="arch-frame">
+                    <div class="arch-node">
+                        <div class="arch-node-name">Live Dashboard</div>
+                        <div class="arch-node-meta">Browser · localhost:8100</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Part of ORION -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">07 / Ecosystem Context</span>
+            <span class="h-px flex-grow bg-bro-border"></span>
+        </div>
+        <div class="panel-raised rounded-sm p-8 md:p-10 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-80 h-80 bg-bro-500/10 rounded-full blur-[80px] -translate-y-1/3 translate-x-1/3"></div>
+            <div class="relative">
+                <h2 class="font-display text-3xl font-bold text-white mb-3">Part of ORION</h2>
+                <p class="text-zinc-400 mb-8 max-w-3xl leading-relaxed">
+                    BROTEUS is the perception layer of a modular robotics ecosystem. The target hardware is an SO-ARM 101, a 6-DOF arm where BROTEUS provides perception, CHIRON drives the joints, and DAEDALUS closes the sim-to-real gap.
+                </p>
+
+                <div class="grid md:grid-cols-5 gap-3 mb-6">
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2">ATHENA</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">Navigation<br>Pathfinding<br>Terrain</div>
+                    </div>
+                    <div class="p-4 text-center rounded-sm border-2 border-bro-500 bg-bro-500/10">
+                        <div class="tech-label mb-2 text-bro-300">BROTEUS</div>
+                        <div class="text-[11px] text-zinc-300 leading-relaxed">Perception<br>Grasp intel<br>Gestures</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2" style="color:#2dd4bf">CHIRON</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">Motor cortex<br>IK solver<br>Sequencer</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2">DAEDALUS</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">Physics<br>discovery<br>SINDy</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2">RL PIPELINE</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">PPO / SAC<br>ONNX<br>50-200 Hz</div>
+                    </div>
+                </div>
+
+                <p class="text-bro-300 font-mono text-sm italic text-center pt-4 border-t border-bro-border/40">
+                    BROTEUS sees. ORION decides. CHIRON moves. DAEDALUS calibrates.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">08 / Technical Stack</span>
+            <span class="h-px flex-grow bg-bro-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-8 leading-tight">Tech Stack</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Detection</span>
+                <span class="text-white font-mono text-sm">YOLO-World <span class="text-bro-400">(yolov8s-worldv2)</span></span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Hands</span>
+                <span class="text-white font-mono text-sm">MediaPipe HandLandmarker</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Depth</span>
+                <span class="text-white font-mono text-sm">MiDaS (MiDaS_small)</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Server</span>
+                <span class="text-white font-mono text-sm">FastAPI + WebSocket</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Tracking</span>
+                <span class="text-white font-mono text-sm">Custom IoU tracker</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Gestures</span>
+                <span class="text-white font-mono text-sm">35-d, cosine similarity</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Animations</span>
+                <span class="text-white font-mono text-sm">12-d, DTW + Sakoe-Chiba</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Frontend</span>
+                <span class="text-white font-mono text-sm">Vanilla JS/CSS</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-bro-border/40 py-10 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-6">
+                <div>
+                    <div class="font-display text-lg font-bold text-white mb-1">BROTEUS</div>
+                    <div class="text-[11px] font-mono text-zinc-500">Built by <span class="text-zinc-300">David Young</span> &amp; <span class="text-zinc-300">Swan Yi Htet</span></div>
+                </div>
+                <div class="flex flex-wrap gap-4 text-xs font-mono">
+                    <a href="index.html" class="text-zinc-500 hover:text-bro-400 transition-colors">← portfolio</a>
+                    <a href="project-chiron.html" class="text-zinc-500 hover:text-teal-400 transition-colors">CHIRON →</a>
+                    <a href="project-athena.html" class="text-zinc-500 hover:text-amber-400 transition-colors">ATHENA →</a>
+                    <a href="https://github.com/shtet100/BROTEUS" target="_blank" class="text-zinc-500 hover:text-white transition-colors">repo ↗</a>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-bro-border/30 flex flex-col sm:flex-row justify-between items-center gap-3 text-[10px] font-mono text-zinc-600">
+                <span>© 2026 David Young</span>
+                <span>SYSTEM_ID: PER_01 · BUILD_DATE: 2026</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

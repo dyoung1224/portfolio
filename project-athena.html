@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATHENA · Planetary Rover Autonomy Simulator | David Young</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Sora', 'sans-serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        ath: {
+                            300: '#fcd34d', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309',
+                            bg: '#050608', panel: '#0b1018', border: '#1e2838', deep: '#080c14'
+                        },
+                    },
+                    animation: {
+                        'twinkle': 'twinkle 4s ease-in-out infinite',
+                        'blink': 'blink 1.5s ease-in-out infinite',
+                        'orbit': 'orbit 20s linear infinite',
+                    },
+                    keyframes: {
+                        twinkle: { '0%,100%': { opacity: '0.3' }, '50%': { opacity: '1' } },
+                        blink: { '0%,100%': { opacity: '1' }, '50%': { opacity: '0.3' } },
+                        orbit: { '0%': { transform: 'rotate(0deg)' }, '100%': { transform: 'rotate(360deg)' } },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #050608; color: #d4d4d8; overflow-x: hidden; }
+
+        /* Starfield */
+        .starfield {
+            background-image:
+                radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.8) 1px, transparent 0),
+                radial-gradient(1px 1px at 60% 70%, rgba(252,211,77,0.7) 1px, transparent 0),
+                radial-gradient(1px 1px at 80% 20%, rgba(255,255,255,0.6) 1px, transparent 0),
+                radial-gradient(1.5px 1.5px at 40% 50%, rgba(255,255,255,0.9) 1px, transparent 0),
+                radial-gradient(1px 1px at 90% 60%, rgba(255,255,255,0.5) 1px, transparent 0),
+                radial-gradient(1px 1px at 10% 80%, rgba(252,211,77,0.6) 1px, transparent 0),
+                radial-gradient(1px 1px at 70% 90%, rgba(255,255,255,0.7) 1px, transparent 0),
+                radial-gradient(1px 1px at 30% 10%, rgba(255,255,255,0.4) 1px, transparent 0),
+                radial-gradient(1.5px 1.5px at 50% 40%, rgba(252,211,77,0.5) 1px, transparent 0);
+            background-size: 350px 350px;
+            background-repeat: repeat;
+        }
+
+        /* Subtle grid overlay */
+        .mission-grid {
+            background-image:
+                linear-gradient(rgba(245,158,11,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245,158,11,0.04) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+
+        .panel { background: rgba(11,16,24,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(245,158,11,0.12); }
+        .panel-raised { background: linear-gradient(145deg, rgba(30,40,56,0.45), rgba(11,16,24,0.85)); border: 1px solid rgba(245,158,11,0.2); }
+        .tech-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #fbbf24; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050608; }
+        ::-webkit-scrollbar-thumb { background: #1e2838; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+
+        .video-frame {
+            position: relative;
+            border: 1px solid rgba(245,158,11,0.3);
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 20px 60px -10px rgba(245,158,11,0.2), 0 0 90px -20px rgba(252,211,77,0.2);
+        }
+        .measure-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #fbbf24; background: rgba(5,6,8,0.9); padding: 2px 6px; border: 1px solid rgba(245,158,11,0.3); border-radius: 3px; letter-spacing: 0.05em; }
+        .ascii-diagram { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; color: rgba(252,211,77,0.85); white-space: pre; }
+        pre { font-family: 'JetBrains Mono', monospace; }
+        .stat-num { font-feature-settings: 'tnum'; }
+
+        /* Architecture diagram */
+        .arch-diagram { max-width: 780px; margin: 0 auto; font-family: 'JetBrains Mono', monospace; }
+        .arch-frame { border: 1.5px solid rgba(245,158,11,0.35); background: rgba(11,16,24,0.45); border-radius: 4px; padding: 22px; position: relative; }
+        .arch-header { text-align: center; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px dashed rgba(245,158,11,0.22); }
+        .arch-header-title { color: white; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; }
+        .arch-header-sub { color: rgba(252,211,77,0.95); font-size: 11px; margin-top: 4px; letter-spacing: 0.05em; }
+        .arch-node { display: flex; flex-direction: column; justify-content: flex-start; border: 1px solid rgba(245,158,11,0.3); background: linear-gradient(145deg, rgba(245,158,11,0.1), rgba(245,158,11,0.02)); border-radius: 3px; padding: 12px 14px; text-align: center; transition: all 0.25s; }
+        .arch-node:hover { border-color: rgba(252,211,77,0.6); transform: translateY(-1px); }
+        .arch-node-name { color: white; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+        .arch-node-meta { color: rgba(252,211,77,0.8); font-size: 10px; margin-top: 3px; letter-spacing: 0.02em; }
+        .arch-node-primary { border-color: rgba(245,158,11,0.55); background: linear-gradient(145deg, rgba(245,158,11,0.18), rgba(245,158,11,0.05)); box-shadow: 0 0 22px -8px rgba(245,158,11,0.45); }
+        .arch-node-list { list-style: none; padding: 0; margin: 8px 0 0 0; font-size: 10px; color: rgba(252,211,77,0.85); line-height: 1.8; font-family: 'JetBrains Mono', monospace; }
+        .arch-node-list li { padding: 0; }
+        .arch-parallel-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .arch-flow { height: 22px; position: relative; }
+        .arch-flow::before { content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 15px; background: rgba(245,158,11,0.5); transform: translateX(-0.5px); }
+        .arch-flow::after { content: ''; position: absolute; left: 50%; top: 12px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid rgba(252,211,77,0.75); transform: translateX(-4px); }
+        .arch-merge-3 { height: 32px; position: relative; }
+        .arch-merge-3-b { position: absolute; top: 0; width: 1px; height: 14px; background: rgba(245,158,11,0.5); }
+        .arch-merge-3-l { left: 16.67%; }
+        .arch-merge-3-c { left: 50%; transform: translateX(-0.5px); }
+        .arch-merge-3-r { right: 16.67%; }
+        .arch-merge-3-bar { position: absolute; top: 14px; left: 16.67%; right: 16.67%; height: 1px; background: rgba(245,158,11,0.5); }
+        .arch-merge-3-tail { position: absolute; top: 14px; left: 50%; width: 1px; height: 12px; background: rgba(245,158,11,0.5); transform: translateX(-0.5px); }
+        .arch-merge-3-arrow { position: absolute; top: 26px; left: 50%; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid rgba(252,211,77,0.75); transform: translateX(-4px); }
+        @media (max-width: 640px) {
+            .arch-parallel-3 { grid-template-columns: 1fr; gap: 8px; }
+            .arch-merge-3-l, .arch-merge-3-r, .arch-merge-3-bar { display: none; }
+        }
+
+        /* Planet cards */
+        .planet-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s, border-color 0.4s;
+        }
+        .planet-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(252,211,77,0.45) !important;
+        }
+        .planet-mars { background: radial-gradient(ellipse at top, rgba(180,60,30,0.25), rgba(11,16,24,0.85)); }
+        .planet-venus { background: radial-gradient(ellipse at top, rgba(210,140,50,0.22), rgba(11,16,24,0.85)); }
+        .planet-europa { background: radial-gradient(ellipse at top, rgba(180,200,220,0.18), rgba(11,16,24,0.85)); }
+        .planet-titan { background: radial-gradient(ellipse at top, rgba(200,140,80,0.22), rgba(11,16,24,0.85)); }
+
+        /* Algorithm badges */
+        .algo-card {
+            transition: all 0.3s;
+        }
+        .algo-card:hover {
+            border-color: rgba(252,211,77,0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Slope gradient bar visualization */
+        .slope-bar {
+            background: linear-gradient(90deg,
+                rgba(34,197,94,0.7) 0%,
+                rgba(34,197,94,0.7) 20%,
+                rgba(250,204,21,0.75) 35%,
+                rgba(249,115,22,0.8) 55%,
+                rgba(239,68,68,0.85) 80%,
+                rgba(239,68,68,0.9) 100%
+            );
+        }
+    </style>
+</head>
+<body class="selection:bg-ath-500/30 selection:text-white">
+
+    <!-- Deep space background -->
+    <div class="fixed inset-0 -z-50">
+        <div class="absolute inset-0" style="background: linear-gradient(180deg, #050608 0%, #080c14 50%, #050608 100%);"></div>
+        <div class="absolute inset-0 starfield opacity-90"></div>
+        <div class="absolute inset-0 mission-grid"></div>
+        <div class="absolute top-[5%] right-[-10%] w-[700px] h-[700px] bg-ath-500/10 rounded-full blur-[160px]"></div>
+        <div class="absolute bottom-0 left-[-10%] w-[600px] h-[600px] bg-orange-600/10 rounded-full blur-[150px]"></div>
+        <div class="absolute top-[40%] left-[50%] w-[400px] h-[400px] bg-yellow-400/5 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 bg-ath-bg/80 backdrop-blur-md border-b border-ath-border/40">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-ath-400 transition-colors group">
+                <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>return to portfolio</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-ath-400">
+                    <span class="w-1.5 h-1.5 bg-ath-500 rounded-full animate-blink"></span>
+                    MISSION_LIVE
+                </span>
+                <span class="font-mono text-[10px] text-zinc-500 border border-ath-border px-2.5 py-1 rounded-sm tracking-widest">SYSTEM_ID: NAV_01</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="pt-32 pb-16 px-6 max-w-7xl mx-auto relative">
+        <div class="grid lg:grid-cols-12 gap-10 items-start">
+
+            <div class="lg:col-span-7 relative">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="tech-label">ORION / NAVIGATION_LAYER</span>
+                    <span class="h-px flex-grow bg-gradient-to-r from-ath-500/40 to-transparent"></span>
+                </div>
+
+                <div class="relative mb-8">
+                    <h1 class="font-display text-6xl md:text-8xl font-extrabold text-white tracking-tight leading-[0.9] mb-4">
+                        ATH<span class="text-ath-400">E</span>NA
+                    </h1>
+                    <p class="font-mono text-sm text-ath-300/80 tracking-wider">
+                        Autonomous Terrain &amp; Hazard Exploration Navigation Agent
+                    </p>
+                    <div class="absolute -top-2 -left-2 w-3 h-3 border-t border-l border-ath-500/60"></div>
+                    <div class="absolute -bottom-2 -right-2 w-3 h-3 border-b border-r border-ath-500/60"></div>
+                </div>
+
+                <p class="text-lg text-zinc-300 leading-relaxed mb-4 font-light">
+                    ATHENA is a <span class="text-ath-300">real-time 3D rover autonomy simulator</span> with multi-algorithm pathfinding, infinite procedural terrain, and multi-planetary deployment.
+                </p>
+                <p class="text-zinc-400 leading-relaxed mb-8">
+                    The entire system runs in-browser. No backend required.
+                </p>
+
+                <div class="flex flex-wrap gap-3 mb-10">
+                    <a href="https://shtet100.github.io/ATHENA/" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 bg-ath-500 hover:bg-ath-400 text-black font-bold text-sm rounded-md transition-all shadow-[0_0_24px_rgba(245,158,11,0.4)]">
+                        Launch Live Demo
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
+                    <a href="https://github.com/shtet100/ATHENA" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 bg-transparent border border-ath-500/40 hover:border-ath-500/80 text-ath-300 text-sm rounded-md transition-all">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                        GitHub
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="relative p-4 bg-ath-bg border border-ath-border/60 rounded-sm">
+                        <div class="text-2xl font-display font-bold text-white stat-num">4</div>
+                        <div class="tech-label mt-1">Algorithms</div>
+                    </div>
+                    <div class="relative p-4 bg-ath-bg border border-ath-border/60 rounded-sm">
+                        <div class="text-2xl font-display font-bold text-white stat-num">4</div>
+                        <div class="tech-label mt-1">Planets</div>
+                    </div>
+                    <div class="relative p-4 bg-ath-bg border border-ath-border/60 rounded-sm">
+                        <div class="text-2xl font-display font-bold text-white stat-num">∞</div>
+                        <div class="tech-label mt-1">Terrain</div>
+                    </div>
+                    <div class="relative p-4 bg-ath-bg border border-ath-border/60 rounded-sm">
+                        <div class="text-2xl font-display font-bold text-white stat-num">0</div>
+                        <div class="tech-label mt-1">Backend</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div class="panel-raised rounded-sm p-6 sticky top-24">
+                    <div class="flex items-start justify-between mb-6 pb-4 border-b border-ath-border/40">
+                        <div>
+                            <div class="tech-label mb-1">Project Classification</div>
+                            <div class="text-white font-display font-semibold">Rover Navigation Sim</div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-mono text-ath-400">
+                            <span class="w-1.5 h-1.5 bg-ath-500 rounded-full animate-blink"></span>
+                            LIVE
+                        </span>
+                    </div>
+
+                    <div class="space-y-4 text-sm">
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Role</span>
+                            <span class="text-zinc-300 font-mono text-xs">Navigation Layer</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Deployment</span>
+                            <span class="text-zinc-300 font-mono text-xs">browser-native</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Ecosystem</span>
+                            <span class="text-zinc-300 font-mono text-xs">ORION</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Rendering</span>
+                            <span class="text-zinc-300 font-mono text-xs">Three.js / WebGL</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Framework</span>
+                            <span class="text-zinc-300 font-mono text-xs">React 18 + Vite</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Planets</span>
+                            <span class="text-zinc-300 font-mono text-xs">Mars · Venus · Europa · Titan</span>
+                        </div>
+                        <div class="flex justify-between items-baseline">
+                            <span class="tech-label">Timeline</span>
+                            <span class="text-zinc-300 font-mono text-xs">Jan 2026 - Present</span>
+                        </div>
+                        <div class="pt-3 mt-3 border-t border-ath-border/30">
+                            <div class="tech-label mb-2">Live At</div>
+                            <a href="https://shtet100.github.io/ATHENA/" target="_blank" class="text-ath-400 hover:text-ath-300 font-mono text-xs break-all transition-colors">shtet100.github.io/ATHENA</a>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-ath-border/40">
+                        <div class="tech-label mb-2">Built By</div>
+                        <div class="flex flex-col gap-1">
+                            <div class="text-zinc-200 text-sm font-medium">David Young</div>
+                            <div class="text-zinc-500 text-[11px] font-mono">+ Swan Yi Htet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Video -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-6">
+            <span class="tech-label text-white">Fig 01 / Full Demonstration</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+            <span class="measure-tag">athena_demo.mp4</span>
+        </div>
+        <div class="video-frame rounded-sm overflow-hidden bg-black">
+            <video autoplay muted loop playsinline class="w-full h-auto block">
+                <source src="./videos/athena_demo.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <p class="mt-4 text-sm text-zinc-400 italic leading-relaxed max-w-3xl">
+            Full demonstration: multi-algorithm pathfinding, manual driving, terrain controls, and planetary environment switching.
+        </p>
+    </section>
+
+    <!-- What It Does -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">01 / Mission Overview</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8">
+            <div class="md:col-span-8">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">What It Does</h2>
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    A rover is placed on an <span class="text-ath-300">infinite procedurally generated planetary surface</span>. The operator clicks anywhere on the terrain and the rover plans a path using one of four selectable algorithms, visualizing the search in real-time.
+                </p>
+                <p class="text-zinc-400 leading-relaxed mb-4">
+                    The terrain extends infinitely in every direction with no boundaries. Slopes, craters, and rocks are all generated deterministically from seeded noise.
+                </p>
+                <p class="text-zinc-400 leading-relaxed">
+                    The operator can switch between Mars, Venus, Europa, and Titan. Each planet <span class="text-ath-300">rebuilds the entire terrain</span>, sky, lighting, fog, and surface colors to match its real physical conditions.
+                </p>
+            </div>
+            <div class="md:col-span-4">
+                <div class="panel rounded-sm p-5">
+                    <div class="flex items-center gap-2 mb-4 pb-3 border-b border-ath-border/40">
+                        <span class="w-2 h-2 rounded-full bg-ath-500"></span>
+                        <span class="tech-label">Core Capabilities</span>
+                    </div>
+                    <div class="space-y-2.5 text-xs font-mono text-zinc-400">
+                        <div class="flex items-center gap-2"><span class="text-ath-400">→</span> Four pathfinding algorithms</div>
+                        <div class="flex items-center gap-2"><span class="text-ath-400">→</span> Real-time search viz</div>
+                        <div class="flex items-center gap-2"><span class="text-ath-400">→</span> Cost heat mapping</div>
+                        <div class="flex items-center gap-2"><span class="text-ath-400">→</span> Multi-waypoint missions</div>
+                        <div class="flex items-center gap-2"><span class="text-ath-400">→</span> Infinite procedural terrain</div>
+                        <div class="flex items-center gap-2"><span class="text-ath-400">→</span> Four planetary environments</div>
+                        <div class="flex items-center gap-2"><span class="text-ath-400">→</span> Live engineering viewport</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pathfinding Algorithms -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">02 / Navigation Intelligence</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-4 leading-tight">Pathfinding Algorithms</h2>
+        <p class="text-zinc-400 leading-relaxed mb-8 max-w-3xl">
+            ATHENA implements four search algorithms. Each uses the same slope-based cost function but explores the search space in fundamentally different ways. The operator selects an algorithm, clicks a target, and watches the search expand in real-time with a step-by-step visualizer.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-4">
+            <!-- A* -->
+            <div class="algo-card panel-raised rounded-sm p-6 border border-ath-border/40">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-2xl text-ath-400 font-bold">A*</span>
+                        <div>
+                            <div class="text-white font-display font-semibold">A-Star Search</div>
+                            <div class="tech-label mt-0.5">the default</div>
+                        </div>
+                    </div>
+                    <span class="measure-tag">focused</span>
+                </div>
+                <p class="text-zinc-300 text-sm leading-relaxed mb-3">
+                    Explores by estimated total cost: actual cost traveled <span class="font-mono text-ath-400">(g)</span> plus a heuristic estimate to the goal <span class="font-mono text-ath-400">(h)</span>.
+                </p>
+                <p class="text-zinc-400 text-xs leading-relaxed mb-3">
+                    Produces a focused beam that expands toward the target, exploring far fewer nodes than uninformed search. The heuristic is Euclidean distance.
+                </p>
+                <div class="mt-4 pt-3 border-t border-ath-border/30">
+                    <div class="text-[10px] font-mono text-zinc-500">
+                        Cost: flat <span class="text-zinc-300">×1</span> · slope <span class="text-zinc-300">×15</span> · &gt;35° <span class="text-red-400">×200 (impassable)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dijkstra -->
+            <div class="algo-card panel-raised rounded-sm p-6 border border-ath-border/40">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-2xl text-ath-400 font-bold">Di</span>
+                        <div>
+                            <div class="text-white font-display font-semibold">Dijkstra's Algorithm</div>
+                            <div class="tech-label mt-0.5">uniform flood</div>
+                        </div>
+                    </div>
+                    <span class="measure-tag">optimal</span>
+                </div>
+                <p class="text-zinc-300 text-sm leading-relaxed mb-3">
+                    A* without the heuristic. Explores by actual cost only, producing a uniform circular flood outward from the rover.
+                </p>
+                <p class="text-zinc-400 text-xs leading-relaxed">
+                    Guaranteed to find the optimal path, but explores significantly more nodes than A*. Where A* expands in a narrow beam, Dijkstra floods outward in <span class="text-ath-300">concentric rings</span>.
+                </p>
+            </div>
+
+            <!-- RRT -->
+            <div class="algo-card panel-raised rounded-sm p-6 border border-ath-border/40">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-2xl text-ath-400 font-bold">RRT</span>
+                        <div>
+                            <div class="text-white font-display font-semibold">Rapidly-exploring Random Trees</div>
+                            <div class="tech-label mt-0.5">probabilistic</div>
+                        </div>
+                    </div>
+                    <span class="measure-tag">15% bias</span>
+                </div>
+                <p class="text-zinc-300 text-sm leading-relaxed mb-3">
+                    Instead of expanding on a grid, RRT randomly samples points in the world, finds the nearest existing tree node, and extends a branch toward the sample.
+                </p>
+                <p class="text-zinc-400 text-xs leading-relaxed mb-3">
+                    A 15% goal bias ensures the tree grows toward the target. Visualization is a <span class="text-ath-300">branching tree structure</span>.
+                </p>
+                <div class="mt-4 pt-3 border-t border-ath-border/30">
+                    <div class="text-[10px] font-mono text-zinc-500">
+                        Branches rejected on slopes &gt;35° <span class="text-zinc-300">→</span> natural hazard avoidance
+                    </div>
+                </div>
+            </div>
+
+            <!-- D* Lite -->
+            <div class="algo-card panel-raised rounded-sm p-6 border border-ath-border/40">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-2xl text-ath-400 font-bold">D*L</span>
+                        <div>
+                            <div class="text-white font-display font-semibold">D* Lite</div>
+                            <div class="tech-label mt-0.5">backward search</div>
+                        </div>
+                    </div>
+                    <span class="measure-tag">replan</span>
+                </div>
+                <p class="text-zinc-300 text-sm leading-relaxed mb-3">
+                    Searches <span class="text-ath-300">backward from the goal</span> to the rover. The expansion wave originates at the target and floods toward the rover's position.
+                </p>
+                <p class="text-zinc-400 text-xs leading-relaxed">
+                    Designed for replanning: when the environment changes mid-traverse, only the affected portion needs to be recomputed. Natural choice for dynamic environments.
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-6 panel rounded-sm p-5 max-w-4xl">
+            <div class="tech-label mb-2">Universal Interface</div>
+            <p class="text-zinc-400 text-sm leading-relaxed">
+                All four algorithms implement the same stepper interface: <code class="bg-ath-bg px-1.5 py-0.5 rounded text-ath-400 text-xs">step()</code>, <code class="bg-ath-bg px-1.5 py-0.5 rounded text-ath-400 text-xs">getClosedPositions()</code>, <code class="bg-ath-bg px-1.5 py-0.5 rounded text-ath-400 text-xs">getOpenPositions()</code>. The visualization layer doesn't know or care which algorithm is running. Swap the algorithm, the viz just works.
+            </p>
+        </div>
+    </section>
+
+    <!-- Terrain Generation -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">03 / World Generation</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">Terrain Generation</h2>
+        <p class="text-zinc-300 leading-relaxed mb-10 max-w-3xl">
+            The terrain is infinite. There are no edges, no loading screens, no prebuilt maps. The rover can drive in any direction forever.
+        </p>
+
+        <div class="grid md:grid-cols-3 gap-4 mb-8">
+            <div class="panel-raised rounded-sm p-6">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-6 h-6 rounded-full bg-ath-500/15 border border-ath-500/40 flex items-center justify-center text-ath-400 font-mono text-[10px]">A</span>
+                    <span class="tech-label">Chunk System</span>
+                </div>
+                <p class="text-sm text-zinc-300 leading-relaxed mb-3">
+                    The world is divided into <span class="text-white font-mono">80-unit chunks</span>. A <span class="text-white font-mono">7×7 grid</span> of chunks (49 total) is maintained around the rover.
+                </p>
+                <p class="text-xs text-zinc-500 leading-relaxed">
+                    As the rover moves, chunks behind unload and new chunks ahead generate. Generation and disposal happen every 0.5 seconds.
+                </p>
+            </div>
+            <div class="panel-raised rounded-sm p-6">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-6 h-6 rounded-full bg-ath-500/15 border border-ath-500/40 flex items-center justify-center text-ath-400 font-mono text-[10px]">B</span>
+                    <span class="tech-label">Height Function</span>
+                </div>
+                <p class="text-sm text-zinc-300 leading-relaxed mb-3">
+                    <span class="text-white font-mono">3-layer fBm noise</span> at different frequencies blended together, sampled from independent 256×256 seeded noise textures, plus a ridge noise layer for sharp geological features.
+                </p>
+                <p class="text-xs text-zinc-500 leading-relaxed">
+                    One continuous world-space function.
+                </p>
+            </div>
+            <div class="panel-raised rounded-sm p-6">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-6 h-6 rounded-full bg-ath-500/15 border border-ath-500/40 flex items-center justify-center text-ath-400 font-mono text-[10px]">C</span>
+                    <span class="tech-label">Crater Hashing</span>
+                </div>
+                <p class="text-sm text-zinc-300 leading-relaxed mb-3">
+                    Deterministic craters placed using <span class="text-white font-mono">spatial cell hashing</span>. The world is divided into 50-unit cells, each cell's hash determines its craters.
+                </p>
+                <p class="text-xs text-zinc-500 leading-relaxed">
+                    Crater geometry: parabolic depression with raised rim.
+                </p>
+            </div>
+        </div>
+
+        <!-- One height function callout -->
+        <div class="panel-raised rounded-sm p-6 bg-gradient-to-r from-ath-500/5 to-transparent border-l-4 border-ath-500">
+            <div class="tech-label mb-3">Design Principle</div>
+            <div class="flex items-start gap-4">
+                <code class="hidden md:block bg-ath-bg px-3 py-2 rounded text-ath-400 text-sm font-mono flex-shrink-0 mt-1">getWorldHeight()</code>
+                <p class="text-zinc-300 leading-relaxed">
+                    Every height query, whether for terrain mesh vertices, rover ground contact, pathfinding cost, or the engineering viewport, calls the same <code class="md:hidden bg-ath-bg px-1.5 py-0.5 rounded text-ath-400 text-xs font-mono">getWorldHeight()</code> function. <span class="text-ath-300">There is one source of truth.</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Terrain Analysis (slope overlay) -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">04 / Hazard Assessment</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-7">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+                    Terrain<br><span class="text-ath-400">Analysis</span>
+                </h2>
+                <p class="text-zinc-300 leading-relaxed mb-6">
+                    Toggling the <span class="text-ath-300 font-mono">TERRAIN</span> overlay renders a continuous slope gradient across the entire visible terrain. Every vertex is scored by its slope angle and colored on a smooth ramp.
+                </p>
+
+                <!-- Slope gradient visualization -->
+                <div class="mb-6">
+                    <div class="slope-bar h-4 rounded-full mb-2"></div>
+                    <div class="flex justify-between text-[10px] font-mono text-zinc-500">
+                        <span>0°</span>
+                        <span>10°</span>
+                        <span>20°</span>
+                        <span>30°</span>
+                        <span>35°+</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-sm">
+                    <div class="flex items-start gap-3">
+                        <span class="w-3 h-3 rounded-full bg-green-500 mt-1.5 flex-shrink-0"></span>
+                        <div><span class="text-white font-medium">Green</span> <span class="text-zinc-500">(low opacity)</span> <span class="text-zinc-400">· Flat terrain, safe traversal. Slope below 10°</span></div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-3 h-3 rounded-full bg-yellow-500 mt-1.5 flex-shrink-0"></span>
+                        <div><span class="text-white font-medium">Yellow-orange</span> <span class="text-zinc-500">(moderate opacity)</span> <span class="text-zinc-400">· Moderate slopes, caution zone. 10-20°</span></div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-3 h-3 rounded-full bg-red-500 mt-1.5 flex-shrink-0"></span>
+                        <div><span class="text-white font-medium">Red</span> <span class="text-zinc-500">(high opacity)</span> <span class="text-zinc-400">· Steep, hazardous or impassable. Above 30°</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="md:col-span-5">
+                <div class="panel-raised rounded-sm p-6">
+                    <div class="tech-label mb-3">Universal Cost</div>
+                    <p class="text-zinc-300 text-sm leading-relaxed mb-4">
+                        Pathfinding, hazard classification, terrain analysis, and traversability scoring all derive from the same <code class="bg-ath-bg px-1.5 py-0.5 rounded text-ath-400 text-xs font-mono">getWorldSlope()</code> function.
+                    </p>
+                    <p class="text-ath-300 text-sm leading-relaxed font-medium">
+                        One physical quantity drives all navigation intelligence.
+                    </p>
+                </div>
+                <div class="mt-4 panel rounded-sm p-4">
+                    <div class="text-[10px] font-mono text-zinc-500 leading-relaxed">
+                        Overlay sits 0.15 units above terrain surface with transparency. Opacity increases with hazard severity, making dangerous zones visually prominent without obscuring safe terrain.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Multi-Waypoint Missions -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">05 / Mission Chaining</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-6">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+                    Multi-Waypoint<br><span class="text-ath-400">Mission Planning</span>
+                </h2>
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    The operator can plan multi-stop missions with amber beacons dropped across the terrain.
+                </p>
+                <p class="text-zinc-400 leading-relaxed text-sm">
+                    The system plans each leg sequentially using the selected algorithm. Paths are concatenated into a single continuous route. The rover traverses the full mission automatically.
+                </p>
+                <p class="text-zinc-500 leading-relaxed text-xs mt-4 italic">
+                    If any leg is blocked by impassable terrain, the mission reports the failure before the rover moves.
+                </p>
+            </div>
+            <div class="md:col-span-6">
+                <div class="panel-raised rounded-sm p-6">
+                    <div class="tech-label mb-4">Mission Workflow</div>
+                    <div class="space-y-4">
+                        <div class="flex gap-4 items-start">
+                            <div class="w-8 h-8 rounded-full bg-ath-500/15 border border-ath-500/40 flex items-center justify-center text-ath-400 font-mono text-xs flex-shrink-0">01</div>
+                            <div>
+                                <div class="text-white text-sm font-medium">Enter Planning Mode</div>
+                                <div class="text-zinc-500 text-xs font-mono">click MULTI-WAYPOINT</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <div class="w-8 h-8 rounded-full bg-ath-500/15 border border-ath-500/40 flex items-center justify-center text-ath-400 font-mono text-xs flex-shrink-0">02</div>
+                            <div>
+                                <div class="text-white text-sm font-medium">Drop Waypoints</div>
+                                <div class="text-zinc-500 text-xs font-mono">click locations, amber beacons appear</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <div class="w-8 h-8 rounded-full bg-ath-500/15 border border-ath-500/40 flex items-center justify-center text-ath-400 font-mono text-xs flex-shrink-0">03</div>
+                            <div>
+                                <div class="text-white text-sm font-medium">Execute Mission</div>
+                                <div class="text-zinc-500 text-xs font-mono">chain paths: rover → W1 → W2 → ... → Wn</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PLANETARY ENVIRONMENTS, the showpiece -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">06 / Planetary Deployment</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+            <span class="measure-tag">4 worlds</span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-4 leading-tight">Planetary Environments</h2>
+        <p class="text-zinc-400 leading-relaxed mb-10 max-w-3xl">
+            ATHENA deploys to four planetary bodies. Each changes the entire simulation: terrain chunks rebuild with new height scales, surface and rock colors, crater density, roughness, sky gradients, fog density, sun color and intensity, and dust particle colors.
+        </p>
+
+        <!-- Planet cards grid -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <!-- MARS -->
+            <div class="planet-card planet-mars panel-raised rounded-sm p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-14 h-14 rounded-full bg-gradient-to-br from-orange-700 to-red-900 flex items-center justify-center text-xl font-display font-bold text-white shadow-lg shadow-orange-900/50">♂</div>
+                    <span class="measure-tag">rocky</span>
+                </div>
+                <h3 class="font-display text-2xl text-white mb-1">Mars</h3>
+                <p class="text-[11px] font-mono text-orange-300/80 mb-4 tracking-wider">THE RED PLANET</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Gravity</span>
+                        <span class="font-mono text-zinc-200">3.72 m/s²</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Atmosphere</span>
+                        <span class="font-mono text-zinc-200">0.6 kPa CO₂</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Surface</span>
+                        <span class="font-mono text-zinc-200">−60°C</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Terrain</span>
+                        <span class="font-mono text-zinc-300">rocky, cratered</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Visibility</span>
+                        <span class="font-mono text-zinc-300">mod. dust</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500">Craters</span>
+                        <span class="font-mono text-orange-300">dense</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VENUS -->
+            <div class="planet-card planet-venus panel-raised rounded-sm p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-yellow-700 flex items-center justify-center text-xl font-display font-bold text-white shadow-lg shadow-amber-900/50">♀</div>
+                    <span class="measure-tag">volcanic</span>
+                </div>
+                <h3 class="font-display text-2xl text-white mb-1">Venus</h3>
+                <p class="text-[11px] font-mono text-amber-300/80 mb-4 tracking-wider">THE HELLSCAPE</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Gravity</span>
+                        <span class="font-mono text-zinc-200">8.87 m/s²</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Atmosphere</span>
+                        <span class="font-mono text-zinc-200">9200 kPa CO₂</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Surface</span>
+                        <span class="font-mono text-zinc-200">462°C</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Terrain</span>
+                        <span class="font-mono text-zinc-300">flat volcanic</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Visibility</span>
+                        <span class="font-mono text-zinc-300">thick haze</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500">Craters</span>
+                        <span class="font-mono text-amber-300">very sparse</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EUROPA -->
+            <div class="planet-card planet-europa panel-raised rounded-sm p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-14 h-14 rounded-full bg-gradient-to-br from-slate-200 to-slate-500 flex items-center justify-center text-xl font-display font-bold text-slate-900 shadow-lg shadow-slate-700/50">◎</div>
+                    <span class="measure-tag">icy moon</span>
+                </div>
+                <h3 class="font-display text-2xl text-white mb-1">Europa</h3>
+                <p class="text-[11px] font-mono text-slate-300/80 mb-4 tracking-wider">JUPITER'S ICE WORLD</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Gravity</span>
+                        <span class="font-mono text-zinc-200">1.31 m/s²</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Atmosphere</span>
+                        <span class="font-mono text-zinc-200">~0 Pa</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Surface</span>
+                        <span class="font-mono text-zinc-200">−160°C</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Terrain</span>
+                        <span class="font-mono text-zinc-300">icy ridges</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Visibility</span>
+                        <span class="font-mono text-zinc-300">crystal clear</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500">Craters</span>
+                        <span class="font-mono text-slate-300">moderate</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TITAN -->
+            <div class="planet-card planet-titan panel-raised rounded-sm p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-14 h-14 rounded-full bg-gradient-to-br from-orange-300 to-amber-700 flex items-center justify-center text-xl font-display font-bold text-orange-950 shadow-lg shadow-amber-900/50">◉</div>
+                    <span class="measure-tag">dunes</span>
+                </div>
+                <h3 class="font-display text-2xl text-white mb-1">Titan</h3>
+                <p class="text-[11px] font-mono text-orange-300/80 mb-4 tracking-wider">SATURN'S GIANT MOON</p>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Gravity</span>
+                        <span class="font-mono text-zinc-200">1.35 m/s²</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Atmosphere</span>
+                        <span class="font-mono text-zinc-200">146.7 kPa N₂</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Surface</span>
+                        <span class="font-mono text-zinc-200">−179°C</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Terrain</span>
+                        <span class="font-mono text-zinc-300">smooth dunes</span>
+                    </div>
+                    <div class="flex justify-between border-b border-ath-border/20 pb-1.5">
+                        <span class="text-zinc-500">Visibility</span>
+                        <span class="font-mono text-zinc-300">dense haze</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-zinc-500">Craters</span>
+                        <span class="font-mono text-orange-300">almost none</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel rounded-sm p-6 max-w-4xl">
+            <div class="tech-label mb-3">Planet Parameters, Not Planet Code</div>
+            <p class="text-zinc-300 text-sm leading-relaxed">
+                Each planet is a data object, not a separate code path. Mars and Europa run identical terrain generation logic with different parameter values. <span class="text-ath-300">Adding a new planet is adding one object to a dictionary.</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- Engineering Viewport -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">07 / Telemetry</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+        </div>
+        <div class="grid md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-6">
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">
+                    Engineering<br><span class="text-ath-400">Viewport</span>
+                </h2>
+                <p class="text-zinc-300 leading-relaxed mb-4">
+                    A <span class="text-ath-300">separate Three.js renderer</span> draws a detailed 3D rover model with orbit and zoom controls.
+                </p>
+                <p class="text-zinc-400 leading-relaxed text-sm">
+                    The viewport has independent camera controls. The operator can orbit and zoom the engineering view without affecting the main simulation camera.
+                </p>
+            </div>
+            <div class="md:col-span-6">
+                <div class="panel-raised rounded-sm p-6">
+                    <div class="tech-label mb-4">Live Telemetry</div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center py-2 border-b border-ath-border/30">
+                            <span class="text-zinc-400 text-sm">Wheel Spin</span>
+                            <span class="font-mono text-xs text-ath-400">synced to speed</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-ath-border/30">
+                            <span class="text-zinc-400 text-sm">Chassis Tilt</span>
+                            <span class="font-mono text-xs text-ath-400">synced to slope</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-ath-border/30">
+                            <span class="text-zinc-400 text-sm">Terrain Patch</span>
+                            <span class="font-mono text-xs text-ath-400">wireframe, live sample</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-ath-border/30">
+                            <span class="text-zinc-400 text-sm">Wheel RPM</span>
+                            <span class="font-mono text-xs text-zinc-200">readout</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-ath-border/30">
+                            <span class="text-zinc-400 text-sm">Motor Power</span>
+                            <span class="font-mono text-xs text-zinc-200">readout</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-ath-border/30">
+                            <span class="text-zinc-400 text-sm">Suspension Angle</span>
+                            <span class="font-mono text-xs text-zinc-200">readout</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-zinc-400 text-sm">Terrain Grade</span>
+                            <span class="font-mono text-xs text-zinc-200">readout</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">08 / System Architecture</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-8 leading-tight">Architecture</h2>
+
+        <div class="panel-raised rounded-sm p-6 md:p-10">
+            <div class="arch-diagram">
+                <!-- ATHENA v2.0 frame (single frame, browser-native, no server/dashboard split) -->
+                <div class="arch-frame">
+                    <div class="arch-header">
+                        <div class="arch-header-title">ATHENA v2.0</div>
+                        <div class="arch-header-sub">React + Three.js · Browser</div>
+                    </div>
+
+                    <!-- Three parallel engines, each with its own feature list -->
+                    <div class="arch-parallel-3">
+                        <div class="arch-node">
+                            <div class="arch-node-name">Terrain Engine</div>
+                            <ul class="arch-node-list">
+                                <li>fBm noise</li>
+                                <li>Crater hash</li>
+                                <li>Chunk mgmt</li>
+                                <li>Slope calc</li>
+                            </ul>
+                        </div>
+                        <div class="arch-node">
+                            <div class="arch-node-name">Pathfinding Engine</div>
+                            <ul class="arch-node-list">
+                                <li>A*</li>
+                                <li>Dijkstra</li>
+                                <li>RRT</li>
+                                <li>D* Lite</li>
+                            </ul>
+                        </div>
+                        <div class="arch-node">
+                            <div class="arch-node-name">Planetary Environment</div>
+                            <ul class="arch-node-list">
+                                <li>Mars</li>
+                                <li>Venus</li>
+                                <li>Europa</li>
+                                <li>Titan</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 3-way merge -->
+                    <div class="arch-merge-3">
+                        <div class="arch-merge-3-b arch-merge-3-l"></div>
+                        <div class="arch-merge-3-b arch-merge-3-c"></div>
+                        <div class="arch-merge-3-b arch-merge-3-r"></div>
+                        <div class="arch-merge-3-bar"></div>
+                        <div class="arch-merge-3-tail"></div>
+                        <div class="arch-merge-3-arrow"></div>
+                    </div>
+
+                    <div class="arch-node arch-node-primary">
+                        <div class="arch-node-name">Unified World Model</div>
+                        <div class="arch-node-meta">getWorldHeight() · getWorldSlope() · chunks</div>
+                    </div>
+
+                    <div class="arch-flow"></div>
+
+                    <div class="arch-node">
+                        <div class="arch-node-name">Visualization Layer</div>
+                        <div class="arch-node-meta">Cost heat map · Frontier · Trail · Waypoints</div>
+                    </div>
+
+                    <div class="arch-flow"></div>
+
+                    <div class="arch-node">
+                        <div class="arch-node-name">Rover Simulation · Engineering Viewport</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Part of ORION -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">09 / Ecosystem Context</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+        </div>
+        <div class="panel-raised rounded-sm p-8 md:p-10 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-80 h-80 bg-ath-500/10 rounded-full blur-[80px] -translate-y-1/3 translate-x-1/3"></div>
+            <div class="relative">
+                <h2 class="font-display text-3xl font-bold text-white mb-3">Part of ORION</h2>
+                <p class="text-zinc-400 mb-8 max-w-3xl leading-relaxed">
+                    ATHENA is the navigation layer of a modular robotics ecosystem. The path-planning intelligence developed for planetary rovers generalizes to any mobile robot navigating unknown terrain.
+                </p>
+
+                <div class="grid md:grid-cols-5 gap-3 mb-6">
+                    <div class="p-4 text-center rounded-sm border-2 border-ath-500 bg-ath-500/10">
+                        <div class="tech-label mb-2 text-ath-300">ATHENA</div>
+                        <div class="text-[11px] text-zinc-300 leading-relaxed">Navigation<br>Pathfinding<br>Terrain</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2" style="color:#a78bfa">BROTEUS</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">Perception<br>Grasp intel<br>Gestures</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2" style="color:#2dd4bf">CHIRON</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">Motor cortex<br>IK solver<br>Sequencer</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2">DAEDALUS</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">Physics<br>discovery<br>SINDy</div>
+                    </div>
+                    <div class="panel rounded-sm p-4 text-center opacity-60">
+                        <div class="tech-label mb-2">RL PIPELINE</div>
+                        <div class="text-[11px] text-zinc-500 leading-relaxed">PPO / SAC<br>ONNX<br>50-200 Hz</div>
+                    </div>
+                </div>
+
+                <p class="text-ath-300 font-mono text-sm italic text-center pt-4 border-t border-ath-border/40">
+                    ATHENA navigates. BROTEUS sees. ORION decides. CHIRON moves. DAEDALUS calibrates.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="px-6 max-w-7xl mx-auto mb-20">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="tech-label text-white">10 / Technical Stack</span>
+            <span class="h-px flex-grow bg-ath-border"></span>
+        </div>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-8 leading-tight">Tech Stack</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Rendering</span>
+                <span class="text-white font-mono text-sm">Three.js <span class="text-ath-400">(WebGL)</span></span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Framework</span>
+                <span class="text-white font-mono text-sm">React 18 + Vite</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Pathfinding</span>
+                <span class="text-white font-mono text-sm">A*, Dijkstra, RRT, D* Lite</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Terrain</span>
+                <span class="text-white font-mono text-sm">3-layer fBm noise</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Chunks</span>
+                <span class="text-white font-mono text-sm">7×7 grid, 80-unit</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Resolution</span>
+                <span class="text-white font-mono text-sm">64×64 vertices/chunk</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Visualization</span>
+                <span class="text-white font-mono text-sm">Pre-allocated 50K buffers</span>
+            </div>
+            <div class="flex items-center justify-between p-4 panel rounded-sm">
+                <span class="tech-label text-zinc-400">Planets</span>
+                <span class="text-white font-mono text-sm">Mars, Venus, Europa, Titan</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-ath-border/40 py-10 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-6">
+                <div>
+                    <div class="font-display text-lg font-bold text-white mb-1">ATHENA</div>
+                    <div class="text-[11px] font-mono text-zinc-500">Built by <span class="text-zinc-300">David Young</span> &amp; <span class="text-zinc-300">Swan Yi Htet</span></div>
+                </div>
+                <div class="flex flex-wrap gap-4 text-xs font-mono">
+                    <a href="index.html" class="text-zinc-500 hover:text-ath-400 transition-colors">← portfolio</a>
+                    <a href="project-chiron.html" class="text-zinc-500 hover:text-teal-400 transition-colors">CHIRON →</a>
+                    <a href="project-broteus.html" class="text-zinc-500 hover:text-violet-400 transition-colors">BROTEUS →</a>
+                    <a href="https://shtet100.github.io/ATHENA/" target="_blank" class="text-ath-400 hover:text-ath-300 transition-colors">live demo ↗</a>
+                    <a href="https://github.com/shtet100/ATHENA" target="_blank" class="text-zinc-500 hover:text-white transition-colors">repo ↗</a>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-ath-border/30 flex flex-col sm:flex-row justify-between items-center gap-3 text-[10px] font-mono text-zinc-600">
+                <span>© 2026 David Young</span>
+                <span>SYSTEM_ID: NAV_01 · BUILD_DATE: 2026</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
