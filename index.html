@@ -126,6 +126,7 @@
             <div class="hidden md:flex items-center gap-7 text-xs font-mono text-zinc-500">
                 <a href="#about" class="hover:text-accent-400 transition-colors">About</a>
                 <a href="#education" class="hover:text-accent-400 transition-colors">Education</a>
+                <a href="#publications" class="hover:text-accent-400 transition-colors">Publications</a>
                 <a href="#research" class="hover:text-accent-400 transition-colors">Research</a>
                 <a href="#projects" class="hover:text-accent-400 transition-colors">Projects</a>
                 <a href="#achievements" class="hover:text-accent-400 transition-colors">Achievements</a>
@@ -253,10 +254,127 @@
         </div>
     </section>
 
+    <!-- Publications & IP -->
+    <section id="publications" class="py-20 px-6 max-w-5xl mx-auto">
+        <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
+            <span class="text-accent-500 font-mono text-base">03.</span> Publications &amp; IP
+            <span class="h-px bg-zinc-800 flex-grow"></span>
+        </h2>
+
+        <div class="space-y-5">
+
+            <!-- arXiv Paper (featured) -->
+            <div class="panel p-8 rounded-xl relative overflow-hidden group hover:border-accent-500/40 transition-all duration-300">
+                <!-- Background glow -->
+                <div class="absolute top-0 right-0 w-72 h-72 bg-accent-500/8 rounded-full blur-[70px] -translate-y-1/3 translate-x-1/4 group-hover:bg-accent-500/14 transition-all"></div>
+                <div class="absolute bottom-0 left-0 w-40 h-40 bg-accent-500/4 rounded-full blur-[50px] translate-y-1/2 -translate-x-1/4"></div>
+
+                <!-- "Newly Published" badge -->
+                <div class="absolute top-6 right-6 hidden sm:flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 bg-accent-500 rounded-full animate-pulse"></span>
+                    <span class="px-2 py-0.5 bg-accent-500/15 border border-accent-500/30 rounded-full text-accent-400 text-[9px] font-mono uppercase tracking-widest">Newly Published</span>
+                </div>
+
+                <div class="relative z-10">
+                    <!-- Category breadcrumb -->
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-accent-500">Research Paper</span>
+                        <span class="text-zinc-700">|</span>
+                        <span class="font-mono text-[10px] text-zinc-500">First Publication</span>
+                        <span class="text-zinc-700">|</span>
+                        <span class="font-mono text-[10px] text-zinc-500">2026</span>
+                    </div>
+
+                    <!-- Title -->
+                    <h3 class="font-display text-2xl md:text-3xl font-bold text-white mb-2 leading-[1.15] max-w-3xl">
+                        Energy-Conserved Neural Pipelines
+                    </h3>
+                    <p class="text-zinc-400 text-base mb-6 max-w-3xl leading-relaxed">
+                        Attenuating Error Propagation in Modular Neural Networks via Physical Conservation Constraints
+                    </p>
+
+                    <!-- Authors -->
+                    <div class="flex items-center gap-3 mb-5 flex-wrap">
+                        <span class="font-mono text-[10px] text-zinc-600 uppercase tracking-widest">Authors</span>
+                        <p class="text-sm">
+                            <span class="font-semibold text-white">David Young</span>
+                            <span class="text-zinc-600 mx-1.5">&amp;</span>
+                            <span class="text-zinc-400">Swan Yi Htet</span>
+                        </p>
+                    </div>
+
+                    <!-- Description -->
+                    <p class="text-zinc-400 text-sm leading-relaxed mb-6 max-w-3xl">
+                        A method for attenuating error propagation in modular neural pipelines, applying physical conservation constraints at the boundaries between separately-trained modules. Validated across five experiments including a real modular robotic system (BROTEUS perception and CHIRON motor control on a Franka Panda in MuJoCo), with depth drift identified as the primary reproducible failure mode.
+                    </p>
+
+                    <!-- arXiv ID -->
+                    <div class="inline-flex items-center gap-3 bg-black/40 border border-accent-500/20 rounded-lg px-4 py-2.5 mb-6">
+                        <div class="font-mono text-xs">
+                            <span class="text-accent-500">arXiv</span>
+                            <span class="text-zinc-600 mx-1">:</span>
+                            <span class="text-zinc-200 font-bold">2606.11341</span>
+                        </div>
+                        <span class="text-zinc-700">|</span>
+                        <span class="font-mono text-[10px] text-zinc-500 uppercase tracking-wider">cs.RO</span>
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Modular Neural Networks</span>
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Physical Conservation Laws</span>
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Robotic Pipelines</span>
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Error Attenuation</span>
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">MuJoCo</span>
+                        <span class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded text-[10px] font-mono text-zinc-500">Sim-to-Real</span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="flex flex-wrap gap-3">
+                        <a href="https://arxiv.org/abs/2606.11341" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 bg-accent-500 hover:bg-amber-400 text-black rounded-lg font-bold text-xs transition-all shadow-[0_0_18px_rgba(245,158,11,0.18)]">
+                            Read on arXiv
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                        <a href="https://arxiv.org/pdf/2606.11341" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-zinc-300 rounded-lg text-xs transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            Download PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patent (companion card) -->
+            <div class="panel p-7 rounded-xl relative overflow-hidden group hover:border-teal-500/40 transition-all duration-300">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-teal-500/5 rounded-full blur-[50px] -translate-y-1/2 translate-x-1/2 group-hover:bg-teal-500/12 transition-all"></div>
+                <div class="relative z-10">
+                    <div class="flex flex-col sm:flex-row items-start gap-5">
+                        <!-- Patent icon -->
+                        <div class="p-3 bg-teal-500/10 rounded-lg text-teal-400 flex-shrink-0">
+                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-3">
+                                <p class="text-teal-400 font-mono text-[10px] uppercase tracking-widest">U.S. Provisional Patent &middot; Intellectual Property</p>
+                                <span class="px-2.5 py-0.5 bg-teal-500/10 text-teal-400 text-[10px] font-mono rounded-full border border-teal-500/20 whitespace-nowrap">Filed 2026</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white mb-3 leading-snug">Method and System for Energy Conservation at Module Boundaries in Modular Neural Network Pipelines</h3>
+                            <p class="text-zinc-500 text-sm mb-3 flex items-center gap-2 flex-wrap">
+                                <span class="font-mono text-[10px] uppercase tracking-widest text-zinc-600">Co-inventor</span>
+                                <span class="text-zinc-400">Swan Yi Htet</span>
+                            </p>
+                            <p class="text-zinc-400 text-sm leading-relaxed">Provisional application covering the conservation-operator method described in the arXiv paper above. Filed with the United States Patent and Trademark Office.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
     <!-- Research -->
     <section id="research" class="py-20 px-6 max-w-5xl mx-auto">
         <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
-            <span class="text-accent-500 font-mono text-base">03.</span> Research
+            <span class="text-teal-500 font-mono text-base">04.</span> Research
             <span class="h-px bg-zinc-800 flex-grow"></span>
         </h2>
         <div class="space-y-6">
@@ -311,7 +429,7 @@
     <!-- Technical Projects -->
     <section id="projects" class="py-20 px-6 max-w-5xl mx-auto">
         <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
-            <span class="text-teal-500 font-mono text-base">04.</span> Technical Projects
+            <span class="text-accent-500 font-mono text-base">05.</span> Technical Projects
             <span class="h-px bg-zinc-800 flex-grow"></span>
         </h2>
         <div class="grid lg:grid-cols-2 gap-6">
@@ -461,7 +579,7 @@
     <!-- Achievements -->
     <section id="achievements" class="py-20 px-6 max-w-5xl mx-auto">
         <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
-            <span class="text-accent-500 font-mono text-base">05.</span> Achievements
+            <span class="text-teal-500 font-mono text-base">06.</span> Achievements
             <span class="h-px bg-zinc-800 flex-grow"></span>
         </h2>
         <div class="grid md:grid-cols-2 gap-6">
@@ -525,7 +643,7 @@
     <!-- Skills -->
     <section id="skills" class="py-20 px-6 max-w-5xl mx-auto">
         <h2 class="font-display text-2xl font-bold text-white mb-10 flex items-center gap-3">
-            <span class="text-teal-500 font-mono text-base">06.</span> Technical Stack
+            <span class="text-accent-500 font-mono text-base">07.</span> Technical Stack
             <span class="h-px bg-zinc-800 flex-grow"></span>
         </h2>
         <div class="grid md:grid-cols-3 gap-4">
